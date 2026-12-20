@@ -1,0 +1,669 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-title" content="Centro de mando" />
+<meta name="theme-color" content="#0a0a0a" />
+<link rel="apple-touch-icon" href="apple-touch-icon.png" />
+<link rel="manifest" href="manifest.webmanifest" />
+<title>Centro de mando</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,400;0,500;0,600;0,800;0,900;1,400&family=IBM+Plex+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@1,6..72,400;1,6..72,500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f4f3ef; --ink:#0a0a0a; --muted:#5c5c58; --faint:#8a8a84;
+    --line:#0a0a0a; --hair:rgba(10,10,10,.16); --panel:#eceae3;
+    --accent:#ff4d00; --accent-ink:#fff; --ok:#0a7a3d;
+    --invert-bg:#0a0a0a; --invert-ink:#f4f3ef;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0a0a0a; --ink:#f2f1ec; --muted:#a9a9a2; --faint:#76766f;
+      --line:#f2f1ec; --hair:rgba(242,241,236,.18); --panel:#141412;
+      --accent:#ff5c1a; --ok:#3ecf7e;
+      --invert-bg:#f2f1ec; --invert-ink:#0a0a0a;
+    }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} *{animation:none!important;transition:none!important} }
+  body{
+    margin:0;background:var(--bg);color:var(--ink);
+    font-family:"Archivo",system-ui,sans-serif;
+    -webkit-font-smoothing:antialiased;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  ::selection{background:var(--accent);color:#fff}
+  .mono{font-family:"IBM Plex Mono",ui-monospace,monospace}
+  .wrap{max-width:1280px;margin:0 auto;padding:0 clamp(18px,4vw,56px)}
+
+  /* ---------- status strip ---------- */
+  .strip{
+    display:flex;flex-wrap:wrap;gap:8px 28px;align-items:center;
+    padding:16px 0 14px;border-bottom:2px solid var(--line);
+    font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;
+  }
+  .strip .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ok);margin-right:8px;vertical-align:1px;animation:pulse 2.4s infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.25}}
+  .strip .right{margin-left:auto;color:var(--muted)}
+  .strip b{color:var(--accent);font-weight:600}
+
+  /* ---------- hero ---------- */
+  .hero{display:grid;grid-template-columns:1.15fr .85fr;gap:clamp(24px,4vw,64px);padding:clamp(36px,6vw,76px) 0 clamp(28px,4vw,48px);align-items:center}
+  .hero h1{
+    margin:0;font-weight:900;letter-spacing:-.035em;line-height:.94;
+    font-size:clamp(46px,7.4vw,104px);text-transform:uppercase;
+  }
+  .hero h1 .serif{font-family:"Newsreader",serif;font-style:italic;font-weight:500;text-transform:none;letter-spacing:-.01em;color:var(--accent)}
+  .hero p.lede{margin:26px 0 0;font-size:clamp(16px,1.6vw,19px);line-height:1.55;color:var(--muted);max-width:34em}
+  .hero p.lede strong{color:var(--ink);font-weight:600}
+  .orbit-box{position:relative}
+  #orbit{width:100%;height:auto;display:block;cursor:pointer}
+  .orbit-cap{font-family:"IBM Plex Mono",monospace;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--faint);text-align:center;margin-top:6px}
+  .orbit-cap b{color:var(--accent);font-weight:600}
+
+  /* ---------- stat band ---------- */
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);border-top:2px solid var(--line);border-bottom:1px solid var(--hair)}
+  .stat{padding:20px 18px 18px 0;border-right:1px solid var(--hair)}
+  .stat:last-child{border-right:0}
+  .stat + .stat{padding-left:18px}
+  .stat .n{font-size:clamp(30px,3.6vw,48px);font-weight:900;letter-spacing:-.03em;line-height:1}
+  .stat .n em{font-style:normal;color:var(--accent)}
+  .stat .l{margin-top:8px;font-family:"IBM Plex Mono",monospace;font-size:10.5px;letter-spacing:.13em;text-transform:uppercase;color:var(--muted);line-height:1.6}
+
+  /* ---------- access note ---------- */
+  .access{
+    display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:start;
+    margin:34px 0 0;padding:20px 22px;background:var(--invert-bg);color:var(--invert-ink);
+  }
+  .access .mark{font-family:"IBM Plex Mono",monospace;font-size:22px;line-height:1;color:var(--accent);padding-top:2px}
+  .access h2{margin:0 0 6px;font-size:17px;font-weight:800;letter-spacing:-.01em}
+  .access p{margin:0;font-size:14.5px;line-height:1.6;opacity:.82;max-width:62em}
+  .access p b{opacity:1}
+
+  /* ---------- section heads ---------- */
+  .sec-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:10px 24px;margin:clamp(48px,7vw,84px) 0 0;padding-bottom:16px;border-bottom:2px solid var(--line)}
+  .sec-head h2{margin:0;font-size:clamp(30px,4.4vw,54px);font-weight:900;letter-spacing:-.03em;text-transform:uppercase;line-height:1}
+  .sec-head h2 .serif{font-family:"Newsreader",serif;font-style:italic;font-weight:500;text-transform:none;color:var(--accent)}
+  .sec-head .note{margin-left:auto;font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.13em;text-transform:uppercase;color:var(--muted)}
+
+  /* ---------- filters ---------- */
+  .filters{display:flex;flex-wrap:wrap;gap:0;margin:22px 0 26px;border:1px solid var(--line);width:fit-content;max-width:100%}
+  .filters button{
+    appearance:none;background:transparent;color:var(--ink);border:0;border-right:1px solid var(--line);
+    font-family:"IBM Plex Mono",monospace;font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;
+    padding:12px 16px;min-height:44px;cursor:pointer;
+  }
+  .filters button:last-child{border-right:0}
+  .filters button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+  .filters button:focus-visible,.copy:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+  /* ---------- app cards ---------- */
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:0;border-top:1px solid var(--hair);border-left:1px solid var(--hair)}
+  .card{
+    position:relative;padding:clamp(22px,3vw,36px);
+    border-right:1px solid var(--hair);border-bottom:1px solid var(--hair);
+    display:flex;flex-direction:column;transition:background .25s,color .25s;
+    scroll-margin-top:24px;
+  }
+  .card:hover{background:var(--invert-bg);color:var(--invert-ink)}
+  .card:hover .desc,.card:hover .state{color:inherit;opacity:.75}
+  .card:hover .tag{border-color:currentColor}
+  .card.flash{animation:flash 1.6s ease}
+  @keyframes flash{0%,55%{background:var(--accent);color:#fff}100%{background:transparent}}
+  .card .top{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
+  .card .num{font-family:"IBM Plex Mono",monospace;font-size:12px;letter-spacing:.16em;color:var(--accent);font-weight:600}
+  .card .glyph{width:44px;height:44px;flex:none}
+  .card .glyph *{stroke:currentColor;fill:none;stroke-width:1.6}
+  .card .glyph .fill{fill:var(--accent);stroke:none}
+  .card h3{margin:18px 0 0;font-size:clamp(26px,3vw,38px);font-weight:900;letter-spacing:-.025em;line-height:1.02}
+  .card .desc{margin:12px 0 0;font-size:15px;line-height:1.6;color:var(--muted);max-width:36em}
+  .card .state{
+    margin:20px 0 0;padding-top:14px;border-top:1px dashed var(--hair);
+    font-family:"IBM Plex Mono",monospace;font-size:12px;line-height:1.75;color:var(--muted);
+  }
+  .card .state b{color:var(--ink);font-weight:600}
+  .card:hover .state b{color:inherit}
+  .card .foot{margin-top:auto;padding-top:22px;display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px}
+  .tag{
+    font-family:"IBM Plex Mono",monospace;font-size:10px;letter-spacing:.13em;text-transform:uppercase;
+    border:1px solid var(--hair);padding:6px 9px;color:var(--muted);white-space:nowrap;
+  }
+  .tag.auto{color:var(--ok);border-color:var(--ok)}
+  .card:hover .tag.auto{color:inherit}
+  .copy{
+    margin-left:auto;appearance:none;background:transparent;color:inherit;cursor:pointer;
+    border:0;border-bottom:2px solid var(--accent);padding:8px 2px;min-height:44px;
+    font-family:"IBM Plex Mono",monospace;font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;font-weight:600;
+  }
+  .copy:hover{color:var(--accent)}
+  .card[hidden]{display:none}
+  .empty{display:none;padding:36px 0;font-family:"IBM Plex Mono",monospace;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+  .empty.show{display:block}
+
+  /* ---------- system panel ---------- */
+  .cycle{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin-top:30px;border:1px solid var(--line)}
+  .step{padding:24px;border-right:1px solid var(--hair);position:relative}
+  .step:last-child{border-right:0}
+  .step .time{font-size:clamp(30px,3.4vw,44px);font-weight:900;letter-spacing:-.03em;line-height:1}
+  .step .time em{font-style:normal;color:var(--accent)}
+  .step h3{margin:14px 0 6px;font-size:15px;font-weight:800}
+  .step p{margin:0;font-size:13.5px;line-height:1.6;color:var(--muted)}
+  .step .arrow{position:absolute;top:26px;right:-11px;z-index:2;background:var(--bg);padding:0 3px;font-family:"IBM Plex Mono",monospace;color:var(--accent);font-weight:600}
+  .next-line{margin:16px 0 0;font-family:"IBM Plex Mono",monospace;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+  .next-line b{color:var(--accent);font-weight:600}
+
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:clamp(28px,4vw,64px);margin-top:clamp(36px,5vw,56px)}
+  .two h3{margin:0 0 4px;font-size:13px;font-family:"IBM Plex Mono",monospace;letter-spacing:.16em;text-transform:uppercase;font-weight:600}
+  .two h3 .sq{display:inline-block;width:9px;height:9px;margin-right:10px;background:var(--ok)}
+  .two h3 .sq.off{background:transparent;border:1.5px solid var(--faint)}
+  .rows{border-top:2px solid var(--line);margin-top:14px}
+  .row{display:grid;grid-template-columns:1fr auto;gap:6px 20px;padding:16px 0;border-bottom:1px solid var(--hair);align-items:baseline}
+  .row .name{font-weight:800;font-size:16.5px;letter-spacing:-.01em}
+  .row .why{grid-column:1/-1;font-size:13.5px;line-height:1.6;color:var(--muted);max-width:44em}
+  .row .freq{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);text-align:right;white-space:nowrap}
+  .row .freq b{color:var(--ok);font-weight:600}
+  .row .freq b.wait{color:var(--accent)}
+
+  /* ---------- where it lives ---------- */
+  .lives{margin-top:clamp(48px,7vw,84px);background:var(--panel);padding:clamp(26px,4vw,48px);display:grid;grid-template-columns:1.1fr .9fr;gap:clamp(24px,4vw,64px)}
+  .lives h2{margin:0;font-size:clamp(26px,3.4vw,42px);font-weight:900;letter-spacing:-.03em;line-height:1.05;text-transform:uppercase}
+  .lives h2 .serif{font-family:"Newsreader",serif;font-style:italic;font-weight:500;text-transform:none;color:var(--accent)}
+  .lives p{margin:16px 0 0;font-size:15px;line-height:1.65;color:var(--muted);max-width:38em}
+  .lives p strong{color:var(--ink)}
+  .lives ol{margin:0;padding:0;list-style:none;counter-reset:paso}
+  .lives li{counter-increment:paso;display:grid;grid-template-columns:44px 1fr;gap:14px;padding:15px 0;border-bottom:1px solid var(--hair);font-size:14.5px;line-height:1.55}
+  .lives li:last-child{border-bottom:0}
+  .lives li::before{content:counter(paso,decimal-leading-zero);font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--accent);font-weight:600;padding-top:2px}
+  .lives li b{font-weight:800}
+
+  footer{
+    margin-top:clamp(48px,7vw,80px);border-top:2px solid var(--line);padding:20px 0 34px;
+    display:flex;flex-wrap:wrap;gap:8px 32px;
+    font-family:"IBM Plex Mono",monospace;font-size:10.5px;letter-spacing:.13em;text-transform:uppercase;color:var(--muted);
+  }
+  footer .right{margin-left:auto}
+
+  .toast{
+    position:fixed;left:50%;bottom:calc(22px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    transform:translate(-50%,16px);opacity:0;pointer-events:none;z-index:50;
+    background:var(--invert-bg);color:var(--invert-ink);padding:14px 20px;
+    font-family:"IBM Plex Mono",monospace;font-size:12px;letter-spacing:.06em;
+    transition:opacity .25s,transform .25s;max-width:calc(100vw - 36px);text-align:center;
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+  .toast b{color:var(--accent)}
+
+  @media (max-width:900px){
+    .hero{grid-template-columns:1fr;padding-top:34px}
+    .orbit-box{max-width:420px;margin:6px auto 0;width:100%}
+    .grid{grid-template-columns:1fr}
+    .two{grid-template-columns:1fr}
+    .lives{grid-template-columns:1fr}
+    .cycle{grid-template-columns:1fr}
+    .step{border-right:0;border-bottom:1px solid var(--hair)}
+    .step:last-child{border-bottom:0}
+    .step .arrow{top:auto;right:22px;bottom:-11px;transform:rotate(90deg)}
+  }
+  @media (max-width:620px){
+    .stats{grid-template-columns:1fr 1fr}
+    .stat{border-bottom:1px solid var(--hair)}
+    .stat:nth-child(2){border-right:0}
+    .stat:nth-child(3){padding-left:0}
+    .stat:nth-child(n+3){border-bottom:0}
+    .strip .right{margin-left:0;width:100%}
+    .filters{width:100%}
+    .filters button{flex:1;padding:12px 6px;font-size:10.5px}
+    .access{grid-template-columns:1fr;gap:8px}
+    .row{grid-template-columns:1fr}
+    .row .freq{text-align:left}
+    footer .right{margin-left:0}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="strip" aria-label="Estado general">
+    <span><span class="dot"></span>Sistema privado · en Muse</span>
+    <span id="fecha">—</span>
+    <span class="right">Madrid <b id="reloj">--:--</b> · próximo reexport <b>08:00</b></span>
+  </div>
+
+  <header class="hero">
+    <div>
+      <h1>Ocho sistemas.<br>Una memoria<br><span class="serif">que crece sola.</span></h1>
+      <p class="lede">El menú de tus ocho apps futuristas y el estado real de cada una. El cerebro ya suma <strong>1.531 recuerdos</strong> y se alimenta cada noche; las demás, de momento, son una foto de tus datos esperando entrar en el mismo ciclo. Aquí, sin maquillaje, qué se actualiza solo y qué no.</p>
+    </div>
+    <div class="orbit-box">
+      <canvas id="orbit" width="880" height="880" role="img" aria-label="Órbita interactiva con los ocho sistemas alrededor del núcleo de memoria. Toca un nodo para ir a su tarjeta."></canvas>
+      <div class="orbit-cap">Núcleo: <b>1.531 recuerdos</b> · toca un nodo para ir a su app</div>
+    </div>
+  </header>
+
+  <section class="stats" aria-label="Cifras del sistema">
+    <div class="stat"><div class="n">1.531</div><div class="l">Recuerdos en el cerebro<br>1.453 OMI + 78 neuronas</div></div>
+    <div class="stat"><div class="n">8</div><div class="l">Apps en órbita<br>privadas, sin enlace público</div></div>
+    <div class="stat"><div class="n">08<em>:</em>00</div><div class="l">Reexport diario de OMI<br>Neo, cada mañana</div></div>
+    <div class="stat"><div class="n">08<em>:</em>40</div><div class="l">Refresco del cerebro<br>aprox., tras el reexport</div></div>
+  </section>
+
+  <aside class="access">
+    <div class="mark" aria-hidden="true">→</div>
+    <div>
+      <h2>Cómo se abre cada app, con honestidad</h2>
+      <p>Muse todavía no permite abrir un espacio desde dentro de otro, así que esta maestra no puede lanzarlas directamente. Lo que sí hace: cada tarjeta lleva un botón para <b>copiar el nombre exacto</b>. Lo pegas en el buscador de la biblioteca de Muse y entras. En cuanto el sistema permita enlazar espacios entre sí, estos botones se convertirán en acceso directo.</p>
+    </div>
+  </aside>
+
+  <div class="sec-head">
+    <h2>Las ocho <span class="serif">apps</span></h2>
+    <span class="note">Estado a 20 dic 2026</span>
+  </div>
+
+  <div class="filters" role="group" aria-label="Filtrar apps por tipo de actualización">
+    <button type="button" data-filter="all" aria-pressed="true">Todas · 8</button>
+    <button type="button" data-filter="auto" aria-pressed="false">Crece sola · 1</button>
+    <button type="button" data-filter="foto" aria-pressed="false">Foto de datos · 6</button>
+    <button type="button" data-filter="sim" aria-pressed="false">Simulación · 1</button>
+  </div>
+
+  <main class="grid" id="grid">
+
+    <article class="card" id="app-1" data-kind="auto">
+      <div class="top"><span class="num">01 / NÚCLEO</span>
+        <svg class="glyph" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="4" class="fill"/><circle cx="10" cy="12" r="3"/><circle cx="38" cy="10" r="3"/><circle cx="40" cy="34" r="3"/><circle cx="12" cy="38" r="3"/><path d="M13 14 20 21M35 12l-8 9M37 31l-9-4M15 35l6-8M10 15v20M38 13v18"/></svg>
+      </div>
+      <h3>Segundo cerebro</h3>
+      <p class="desc">Tu memoria como red neuronal: cada punto es un recuerdo, con conexiones semánticas entre los que hablan de lo mismo, línea de tiempo mes a mes, modo Personas y el recuerdo del día, dentro de una cabeza transparente de puntos que gira 360°.</p>
+      <p class="state">ESTADO · <b>1.531 recuerdos</b> — 1.453 conversaciones OMI + 78 neuronas de memoria. Último crecimiento: reexport de Neo hasta el 19 dic.</p>
+      <div class="foot"><span class="tag auto">● Se actualiza sola · cada noche</span>
+        <button class="copy" type="button" data-name="Segundo cerebro">Copiar nombre ↗</button></div>
+    </article>
+
+    <article class="card" id="app-2" data-kind="foto">
+      <div class="top"><span class="num">02</span>
+        <svg class="glyph" viewBox="0 0 48 48" aria-hidden="true"><circle cx="17" cy="24" r="11"/><circle cx="31" cy="24" r="11"/><circle cx="24" cy="24" r="2.4" class="fill"/></svg>
+      </div>
+      <h3>Gemelo digital</h3>
+      <p class="desc">Simula tus próximas 96 horas como un parte meteorológico de tu vida: veredicto por día, dónde vas a perder tiempo, qué conversación se puede complicar y qué conviene preparar antes.</p>
+      <p class="state">ESTADO · Ventana simulada <b>dom 20 → mié 23 dic</b>, foto tomada el 19 dic. Al llegar el miércoles, la predicción caduca y hay que regenerarla.</p>
+      <div class="foot"><span class="tag">Foto · refresco manual</span>
+        <button class="copy" type="button" data-name="Gemelo digital">Copiar nombre ↗</button></div>
+    </article>
+
+    <article class="card" id="app-3" data-kind="foto">
+      <div class="top"><span class="num">03</span>
+        <svg class="glyph" viewBox="0 0 48 48" aria-hidden="true"><path d="M6 42h36M10 42V24h7v18M20 42V10h8v32M31 42V18h7v24"/><circle cx="24" cy="6" r="2.2" class="fill"/></svg>
+      </div>
+      <h3>Sala de guerra NeoLabs</h3>
+      <p class="desc">Tu negocio como ciudad holográfica 3D: cada cliente potencial es un edificio, su altura es el dinero que puede dar y los que se enfrían parpadean en ámbar y rojo. De un vistazo, dónde atacar hoy.</p>
+      <p class="state">ESTADO · <b>15 prospectos</b> en la ciudad, con foco marcado para el lunes 21. Se refresca cuando cambian los prospectos, no sola.</p>
+      <div class="foot"><span class="tag">Foto · refresco manual</span>
+        <button class="copy" type="button" data-name="Sala de guerra NeoLabs">Copiar nombre ↗</button></div>
+    </article>
+
+    <article class="card" id="app-4" data-kind="foto">
+      <div class="top"><span class="num">04</span>
+        <svg class="glyph" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 6 40 24 24 42 8 24Z"/><circle cx="24" cy="24" r="5"/><circle cx="24" cy="24" r="1.8" class="fill"/></svg>
+      </div>
+      <h3>Oráculo de decisiones</h3>
+      <p class="desc">Escribes una decisión y busca en tus recuerdos los casos parecidos: qué hiciste la última vez, cómo salió y qué patrón se repite. Tu yo del pasado aconsejando a tu yo de hoy.</p>
+      <p class="state">ESTADO · <b>6 decisiones abiertas</b> precargadas sobre la base de 1.341 recuerdos del 19 dic. Pendiente: sincronizarla con los 1.531 actuales.</p>
+      <div class="foot"><span class="tag">Foto · refresco manual</span>
+        <button class="copy" type="button" data-name="Oráculo de decisiones">Copiar nombre ↗</button></div>
+    </article>
+
+    <article class="card" id="app-5" data-kind="foto">
+      <div class="top"><span class="num">05</span>
+        <svg class="glyph" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="17"/><circle cx="24" cy="24" r="9"/><path d="M24 24 36 12"/><circle cx="31" cy="30" r="2.4" class="fill"/><circle cx="15" cy="18" r="2"/></svg>
+      </div>
+      <h3>Radar de personas</h3>
+      <p class="desc">Consola radar de tu gente: la distancia es el tiempo que hace que no aparecen en tus conversaciones, el tamaño las menciones y el color la temperatura. Avisa antes de que una relación se enfríe.</p>
+      <p class="state">ESTADO · <b>26 personas</b> en pantalla. Las temperaturas son del 21 sep 2026, fin de la exportación anterior: pendientes de recalcular con la de diciembre.</p>
+      <div class="foot"><span class="tag">Foto · refresco manual</span>
+        <button class="copy" type="button" data-name="Radar de personas">Copiar nombre ↗</button></div>
+    </article>
+
+    <article class="card" id="app-6" data-kind="sim">
+      <div class="top"><span class="num">06</span>
+        <svg class="glyph" viewBox="0 0 48 48" aria-hidden="true"><path d="M4 20h9l3-4h16l3 4h9v10h-9l-3 4H16l-3-4H4Z"/><path d="M17 25h14" stroke-dasharray="3 3"/></svg>
+      </div>
+      <h3>Copiloto en gafas</h3>
+      <p class="desc">Contexto susurrado solo para ti en las RayNeo iO: quién es, de qué hablasteis la última vez y qué quedó pendiente. Verde monocromo, sin cámara ni altavoces, fiel al hardware real.</p>
+      <p class="state">ESTADO · <b>25 tarjetas</b> de contexto reales con corona simulada. Es una simulación: aún no está llevado a las gafas de verdad.</p>
+      <div class="foot"><span class="tag">Simulación · sin refresco</span>
+        <button class="copy" type="button" data-name="Copiloto en gafas">Copiar nombre ↗</button></div>
+    </article>
+
+    <article class="card" id="app-7" data-kind="foto">
+      <div class="top"><span class="num">07</span>
+        <svg class="glyph" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="17"/><path d="M24 13v11l8 5"/><circle cx="24" cy="24" r="1.8" class="fill"/><path d="M24 4v4M44 24h-4M24 44v-4M4 24h4"/></svg>
+      </div>
+      <h3>Máquina del tiempo personal</h3>
+      <p class="desc">Un dial de meses para revivir tu vida de entonces: qué te preocupaba, qué decidiste y qué promesas te hiciste. Los meses sin datos se quedan vacíos, sin inventar nada.</p>
+      <p class="state">ESTADO · <b>21 meses</b> sobre 1.263 recuerdos. Pendiente: ampliar el dial hasta diciembre con los 1.453 actuales.</p>
+      <div class="foot"><span class="tag">Foto · refresco manual</span>
+        <button class="copy" type="button" data-name="Máquina del tiempo personal">Copiar nombre ↗</button></div>
+    </article>
+
+    <article class="card" id="app-8" data-kind="foto">
+      <div class="top"><span class="num">08</span>
+        <svg class="glyph" viewBox="0 0 48 48" aria-hidden="true"><path d="M4 30h9l4-14 6 22 5-16 3 8h13"/><circle cx="23" cy="38" r="2.2" class="fill"/></svg>
+      </div>
+      <h3>Entrenador de vida</h3>
+      <p class="desc">Tu mente, medida: temas que dominan tu cabeza, energía por día de la semana, palabras que repites bajo tensión y una misión por día. Sin métricas de salud inventadas.</p>
+      <p class="state">ESTADO · Estadísticas calculadas sobre la foto de recuerdos del 19 dic. Pendiente: recalcular con la exportación de diciembre.</p>
+      <div class="foot"><span class="tag">Foto · refresco manual</span>
+        <button class="copy" type="button" data-name="Entrenador de vida">Copiar nombre ↗</button></div>
+    </article>
+
+  </main>
+  <p class="empty" id="empty">Ninguna app en esta categoría.</p>
+
+  <div class="sec-head">
+    <h2>Estado del <span class="serif">sistema</span></h2>
+    <span class="note">Qué crece solo · qué no</span>
+  </div>
+
+  <section class="cycle" aria-label="Ciclo nocturno de actualización">
+    <div class="step">
+      <div class="time">08<em>:</em>00</div>
+      <h3>Neo reexporta OMI</h3>
+      <p>Cada mañana, Neo vuelca las conversaciones nuevas de OMI en la carpeta privada de Drive. Solo tú tienes acceso; sin enlace compartido.</p>
+      <span class="arrow" aria-hidden="true">→</span>
+    </div>
+    <div class="step">
+      <div class="time">08<em>:</em>40</div>
+      <h3>Zeus refresca el cerebro</h3>
+      <p>Hacia las 08:40, el Segundo cerebro absorbe los recuerdos nuevos: la red crece, la línea de tiempo avanza y el conteo sube.</p>
+      <span class="arrow" aria-hidden="true">→</span>
+    </div>
+    <div class="step">
+      <div class="time">09<em>:</em>00</div>
+      <h3>Listo para la jornada</h3>
+      <p>A esa hora el cerebro ya es más grande que ayer. El resto de apps sigue con su foto hasta que entren en el ciclo.</p>
+    </div>
+  </section>
+  <p class="next-line" id="nextLine">Próximo reexport: <b>hoy, 08:00</b></p>
+
+  <section class="two">
+    <div>
+      <h3><span class="sq"></span>Se actualiza solo</h3>
+      <div class="rows">
+        <div class="row">
+          <span class="name">Segundo cerebro</span>
+          <span class="freq"><b>Cada noche</b></span>
+          <span class="why">Reexport OMI a las 08:00 y refresco hacia las 08:40. Es la única app ya conectada al ciclo continuo: de 1.341 a 1.531 recuerdos en un día.</span>
+        </div>
+        <div class="row">
+          <span class="name">Esta maestra</span>
+          <span class="freq"><b>Al abrirla</b></span>
+          <span class="why">El reloj, la fecha y la cuenta atrás al próximo reexport se calculan en tu dispositivo. Los conteos de las tarjetas son la foto del 20 dic.</span>
+        </div>
+      </div>
+    </div>
+    <div>
+      <h3><span class="sq off"></span>Todavía no</h3>
+      <div class="rows">
+        <div class="row">
+          <span class="name">Oráculo · Radar · Máquina del tiempo · Entrenador</span>
+          <span class="freq"><b class="wait">En cola</b></span>
+          <span class="why">Beben de los mismos recuerdos, pero aún calculan sobre la foto anterior. El siguiente paso es que el refresco de las 08:40 las recalcule a diario.</span>
+        </div>
+        <div class="row">
+          <span class="name">Gemelo digital</span>
+          <span class="freq"><b class="wait">Caduca mié 23</b></span>
+          <span class="why">Su ventana es de 96 horas. Para que prediga cada mañana hay que regenerarlo a diario con el calendario y los recuerdos del día.</span>
+        </div>
+        <div class="row">
+          <span class="name">Sala de guerra NeoLabs</span>
+          <span class="freq"><b class="wait">Manual</b></span>
+          <span class="why">Depende de los prospectos y sus respuestas, no de OMI. Se actualiza cuando cambia la prospección.</span>
+        </div>
+        <div class="row">
+          <span class="name">Copiloto en gafas</span>
+          <span class="freq"><b class="wait">Simulación</b></span>
+          <span class="why">Funciona en pantalla, no aún en las RayNeo iO reales. Llevarlo a las gafas es un proyecto aparte.</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="lives">
+    <div>
+      <h2>Dónde vive<br><span class="serif">todo esto</span></h2>
+      <p>Las ocho apps y esta maestra son <strong>espacios privados dentro de Muse</strong>: no están en local en tu PC ni tienen enlace público, y tus recuerdos no salen de ahí. Por eso el acceso directo es la propia app de Muse en tu iPhone, iPad y PC: entras, buscas el nombre y estás dentro.</p>
+      <p>Si algún día se publica una versión en tu GitHub, será el código de la interfaz en un repositorio privado, <strong>sin datos personales en abierto</strong>.</p>
+    </div>
+    <ol>
+      <li><span><b>Abre Muse</b> en el iPhone, el iPad o el PC.</span></li>
+      <li><span><b>Busca «Centro de mando»</b> en la biblioteca para llegar a esta maestra.</span></li>
+      <li><span><b>Copia el nombre exacto</b> de la app que quieras desde su tarjeta.</span></li>
+      <li><span><b>Pégalo en el buscador</b> de la biblioteca y entra en ese espacio.</span></li>
+    </ol>
+  </section>
+
+  <footer>
+    <span>Foto de datos · 20 dic 2026</span>
+    <span>1.531 recuerdos · 8 apps · 1 ciclo nocturno</span>
+    <span class="right">Privado · sin enlace público</span>
+  </footer>
+
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  "use strict";
+  var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* ---------- reloj y fecha (Europe/Madrid) ---------- */
+  var fechaEl = document.getElementById("fecha");
+  var relojEl = document.getElementById("reloj");
+  var nextEl  = document.getElementById("nextLine");
+  function madridNow(){
+    var parts = new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/Madrid",hour12:false,
+      weekday:"short",day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit",second:"2-digit"})
+      .formatToParts(new Date());
+    var o={}; parts.forEach(function(p){o[p.type]=p.value;});
+    return o;
+  }
+  var dias={Mon:"LUN",Tue:"MAR",Wed:"MIÉ",Thu:"JUE",Fri:"VIE",Sat:"SÁB",Sun:"DOM"};
+  var meses={Jan:"ENE",Feb:"FEB",Mar:"MAR",Apr:"ABR",May:"MAY",Jun:"JUN",Jul:"JUL",Aug:"AGO",Sep:"SEP",Oct:"OCT",Nov:"NOV",Dec:"DIC"};
+  function tick(){
+    var o = madridNow();
+    fechaEl.textContent = (dias[o.weekday]||o.weekday)+" "+o.day+" "+(meses[o.month]||o.month)+" "+o.year;
+    relojEl.textContent = o.hour+":"+o.minute;
+    var mins = (+o.hour)*60 + (+o.minute);
+    var target = 8*60;
+    var diff = target - mins; if(diff<=0) diff += 24*60;
+    var h = Math.floor(diff/60), m = diff%60;
+    var cuando = (mins < target) ? "hoy" : "mañana";
+    nextEl.innerHTML = "Próximo reexport: <b>"+cuando+", 08:00</b> · en "+h+" h "+(m<10?"0":"")+m+" min · refresco del cerebro hacia las 08:40";
+  }
+  tick(); setInterval(tick, 30000);
+
+  /* ---------- filtros ---------- */
+  var buttons = document.querySelectorAll(".filters button");
+  var cards = document.querySelectorAll(".card");
+  var empty = document.getElementById("empty");
+  buttons.forEach(function(btn){
+    btn.addEventListener("click", function(){
+      buttons.forEach(function(b){ b.setAttribute("aria-pressed","false"); });
+      btn.setAttribute("aria-pressed","true");
+      var f = btn.getAttribute("data-filter"), visible = 0;
+      cards.forEach(function(c){
+        var show = (f==="all" || c.getAttribute("data-kind")===f);
+        c.hidden = !show; if(show) visible++;
+      });
+      empty.classList.toggle("show", visible===0);
+    });
+  });
+
+  /* ---------- copiar nombre exacto ---------- */
+  var toast = document.getElementById("toast"), toastTimer = null;
+  function showToast(html){
+    toast.innerHTML = html; toast.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ toast.classList.remove("show"); }, 3400);
+  }
+  function copyText(text, done){
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done, function(){ fallback(); });
+    } else fallback();
+    function fallback(){
+      var ta=document.createElement("textarea");
+      ta.value=text; ta.style.position="fixed"; ta.style.opacity="0";
+      document.body.appendChild(ta); ta.select();
+      try{ document.execCommand("copy"); }catch(e){}
+      document.body.removeChild(ta); done();
+    }
+  }
+  document.querySelectorAll(".copy").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var name = btn.getAttribute("data-name");
+      copyText(name, function(){
+        var old = btn.textContent;
+        btn.textContent = "Copiado ✓";
+        setTimeout(function(){ btn.textContent = old; }, 2200);
+        showToast("<b>«"+name+"»</b> copiado · pégalo en el buscador de la biblioteca de Muse");
+      });
+    });
+  });
+
+  /* ---------- órbita de los ocho sistemas ---------- */
+  var canvas = document.getElementById("orbit");
+  var ctx = canvas.getContext("2d");
+  var NAMES = ["Segundo cerebro","Gemelo digital","Sala de guerra NeoLabs","Oráculo de decisiones",
+               "Radar de personas","Copiloto en gafas","Máquina del tiempo personal","Entrenador de vida"];
+  var SHORT = ["CEREBRO","GEMELO","SALA","ORÁCULO","RADAR","COPILOTO","TIEMPO","ENTRENADOR"];
+  var nodes = [], angle = -Math.PI/2, hover = -1;
+  var stars = [];
+  for(var i=0;i<130;i++){ stars.push({a:Math.random()*Math.PI*2, r:0.14+Math.random()*0.84, s:Math.random()*1.8+0.6, p:Math.random()*Math.PI*2}); }
+
+  function palette(){
+    var cs = getComputedStyle(document.documentElement);
+    return { ink:cs.getPropertyValue("--ink").trim(), muted:cs.getPropertyValue("--faint").trim(),
+             accent:cs.getPropertyValue("--accent").trim(), hair:cs.getPropertyValue("--hair").trim() };
+  }
+  function draw(t){
+    var W = canvas.width, H = canvas.height, cx = W/2, cy = H/2;
+    var pal = palette();
+    ctx.clearRect(0,0,W,H);
+
+    /* polvo de recuerdos */
+    stars.forEach(function(s){
+      var rr = s.r * W*0.47;
+      var x = cx + Math.cos(s.a + angle*0.12)*rr;
+      var y = cy + Math.sin(s.a + angle*0.12)*rr;
+      var tw = 0.35 + 0.3*Math.sin(t/900 + s.p);
+      ctx.globalAlpha = reduced ? 0.45 : tw;
+      ctx.fillStyle = pal.muted;
+      ctx.beginPath(); ctx.arc(x,y,s.s,0,Math.PI*2); ctx.fill();
+    });
+    ctx.globalAlpha = 1;
+
+    /* anillos orbitales */
+    [0.47,0.36,0.245].forEach(function(fr,idx){
+      ctx.strokeStyle = pal.hair; ctx.lineWidth = idx===0?1.6:1;
+      ctx.beginPath(); ctx.arc(cx,cy,W*fr,0,Math.PI*2); ctx.stroke();
+    });
+    /* marcas de grado */
+    ctx.strokeStyle = pal.muted; ctx.lineWidth = 1.4;
+    for(var d=0; d<360; d+=15){
+      var rad = d*Math.PI/180, r1 = W*0.47, r2 = r1 + (d%90===0?14:7);
+      ctx.beginPath();
+      ctx.moveTo(cx+Math.cos(rad)*r1, cy+Math.sin(rad)*r1);
+      ctx.lineTo(cx+Math.cos(rad)*r2, cy+Math.sin(rad)*r2);
+      ctx.stroke();
+    }
+
+    /* núcleo */
+    var pulse = reduced ? 0 : Math.sin(t/700)*3;
+    ctx.strokeStyle = pal.accent; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(cx,cy,52+pulse,0,Math.PI*2); ctx.stroke();
+    ctx.fillStyle = pal.accent;
+    ctx.beginPath(); ctx.arc(cx,cy,10,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle = pal.ink;
+    ctx.font = "900 34px Archivo, sans-serif"; ctx.textAlign = "center";
+    ctx.fillText("1.531", cx, cy+92);
+    ctx.font = "500 15px 'IBM Plex Mono', monospace"; ctx.fillStyle = pal.muted;
+    ctx.fillText("RECUERDOS", cx, cy+116);
+
+    /* nodos */
+    nodes = [];
+    for(var k=0;k<8;k++){
+      var a = angle + k*(Math.PI*2/8);
+      var ring = (k%2===0) ? W*0.36 : W*0.47;
+      var x = cx + Math.cos(a)*ring, y = cy + Math.sin(a)*ring;
+      nodes.push({x:x,y:y});
+      /* enlace al núcleo */
+      ctx.strokeStyle = (hover===k) ? pal.accent : pal.hair;
+      ctx.lineWidth = (hover===k) ? 2.2 : 1;
+      ctx.beginPath(); ctx.moveTo(cx,cy); ctx.lineTo(x,y); ctx.stroke();
+      /* nodo */
+      var R = (k===0?26:20) + (hover===k?5:0);
+      ctx.fillStyle = (k===0 || hover===k) ? pal.accent : "transparent";
+      ctx.strokeStyle = (k===0 || hover===k) ? pal.accent : pal.ink;
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(x,y,R,0,Math.PI*2);
+      if(k===0 || hover===k) ctx.fill(); else ctx.stroke();
+      ctx.fillStyle = (k===0 || hover===k) ? "#fff" : pal.ink;
+      ctx.font = "600 17px 'IBM Plex Mono', monospace";
+      ctx.fillText("0"+(k+1), x, y+6);
+      /* etiqueta */
+      var lx = cx + Math.cos(a)*(ring+62), ly = cy + Math.sin(a)*(ring+62);
+      ctx.fillStyle = (hover===k) ? pal.accent : pal.muted;
+      ctx.font = "600 14.5px 'IBM Plex Mono', monospace";
+      ctx.fillText(SHORT[k], lx, ly+5);
+    }
+  }
+  function loop(t){
+    if(!reduced) angle += 0.00045;
+    draw(t||0);
+    if(!reduced) requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+  if(reduced) draw(0);
+  window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", function(){ if(reduced) draw(0); });
+
+  function nodeAt(evt){
+    var rect = canvas.getBoundingClientRect();
+    var x = (evt.clientX-rect.left) * (canvas.width/rect.width);
+    var y = (evt.clientY-rect.top) * (canvas.height/rect.height);
+    var best=-1, bestD=1e9;
+    nodes.forEach(function(n,i){
+      var d = Math.hypot(n.x-x, n.y-y);
+      if(d<bestD){ bestD=d; best=i; }
+    });
+    return bestD < 64 ? best : -1;
+  }
+  canvas.addEventListener("pointermove", function(e){
+    hover = nodeAt(e);
+    canvas.style.cursor = hover>=0 ? "pointer" : "default";
+    if(reduced) draw(0);
+  });
+  canvas.addEventListener("pointerleave", function(){ hover=-1; if(reduced) draw(0); });
+  canvas.addEventListener("click", function(e){
+    var i = nodeAt(e);
+    if(i<0) return;
+    /* asegurar que la tarjeta está visible */
+    document.querySelector('.filters button[data-filter="all"]').click();
+    var card = document.getElementById("app-"+(i+1));
+    card.scrollIntoView({behavior: reduced?"auto":"smooth", block:"center"});
+    card.classList.remove("flash"); void card.offsetWidth; card.classList.add("flash");
+    showToast("<b>«"+NAMES[i]+"»</b> · copia su nombre desde la tarjeta para abrirla en Muse");
+  });
+})();
+</script>
+</body>
+</html>

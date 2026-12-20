@@ -181,7 +181,10 @@
   .tile:hover .go .arrow{transform:translateX(5px)}
   .tile .go .hint{color:var(--faint);letter-spacing:.14em}
   @media (max-width:560px){
-    .tile .desc{display:none}
+    .stats{grid-template-columns:repeat(2,1fr);gap:14px 10px}
+    .stat .n{font-size:26px}
+    .stat .l{font-size:9px}
+    .tile .desc{display:block;font-size:12.5px;margin-top:6px}
     .tile .glyph{width:34px;height:34px;margin:10px 0 6px}
     button.tile{min-height:0;padding:12px}
     .tile h3{font-size:13.5px;letter-spacing:0}

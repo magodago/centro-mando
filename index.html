@@ -276,7 +276,7 @@
   <section class="wrap sec" id="apps">
     <div class="sechead">
       <div><span class="idx">// Acceso rápido · 08 sistemas</span><h2>Las ocho <em>apps</em></h2></div>
-      <p>Pulsa sobre un módulo: te dice el nombre exacto para abrirlo al instante en la barra lateral de Muse. Datos privados, solo tuyos.</p>
+      <p>Pulsa sobre un módulo y se abre directamente. Ocho apps, tus datos, solo tuyos.</p>
     </div>
     <div class="grid" id="grid"></div>
     <p class="legend"><b>Se vuelve sola</b> cada mañana · <b>Foto</b> refresco manual · <b>Sim</b> maqueta sin datos reales</p>
@@ -305,7 +305,7 @@
   <div class="sheet">
     <span class="k" id="mK">// Módulo 01</span>
     <h3 id="mTitle">App</h3>
-    <p id="mDesc">Estos espacios viven privados en tu biblioteca de Muse. Copia el nombre exacto y ábrelo allí.</p>
+    <p id="mDesc">Se abre en esta misma pestaña. Vuelve con el botón APPS de abajo.</p>
     <div class="name"><span id="mName">—</span></div>
     <div class="btns">
       <button class="btn pri" id="mOpen" type="button">Copiar nombre</button>
@@ -323,35 +323,35 @@
     { n:1, name:"Segundo cerebro", muse:"Segundo cerebro", kind:"auto", tag:"Se vuelve sola", p:"auto",
       desc:"Tu memoria como red neuronal: recuerdos conectados, línea de tiempo, modo Personas y recuerdo del día.",
       g:'<circle cx="24" cy="24" r="4" class="fill"/><circle cx="10" cy="12" r="3"/><circle cx="38" cy="10" r="3"/><circle cx="40" cy="34" r="3"/><circle cx="12" cy="38" r="3"/><path d="M13 14 20 21M35 12l-8 9M37 31l-9-4M15 35l6-8M10 15v20M38 13v18"/>',
-      url:null },
+      url:"apps/segundo-cerebro.html" },
     { n:2, name:"Gemelo digital", muse:"Gemelo digital", kind:"foto", tag:"Foto", p:"",
       desc:"Tus próximas 96 horas como un parte meteorológico: veredicto por día, riesgos y qué preparar.",
       g:'<circle cx="17" cy="24" r="11"/><circle cx="31" cy="24" r="11"/><circle cx="24" cy="24" r="2.4" class="fill"/>',
-      url:null },
+      url:"apps/gemelo-digital.html" },
     { n:3, name:"Sala de guerra NeoLabs", muse:"Sala de guerra NeoLabs", kind:"foto", tag:"Foto", p:"",
       desc:"Tu negocio como ciudad holográfica 3D: cada prospecto un edificio, el dinero su altura.",
       g:'<path d="M6 42h36M10 42V24h7v18M20 42V10h8v32M31 42V18h7v24"/><circle cx="24" cy="6" r="2.2" class="fill"/>',
-      url:null },
+      url:"apps/sala-de-guerra.html" },
     { n:4, name:"Oráculo de decisiones", muse:"Oráculo de decisiones", kind:"foto", tag:"Foto", p:"",
       desc:"Escribes una decisión y busca en tu memoria casos parecidos: qué hiciste y cómo salió.",
       g:'<path d="M24 6 40 24 24 42 8 24Z"/><circle cx="24" cy="24" r="5"/><circle cx="24" cy="24" r="1.8" class="fill"/>',
-      url:null },
+      url:"apps/oraculo.html" },
     { n:5, name:"Radar de personas", muse:"Radar de personas", kind:"foto", tag:"Foto", p:"",
       desc:"Consola radar de tu gente: quién se enfría, a quién no ves hace tiempo, a quién llamar.",
       g:'<circle cx="24" cy="24" r="17"/><circle cx="24" cy="24" r="9"/><path d="M24 24 36 12"/><circle cx="31" cy="30" r="2.4" class="fill"/><circle cx="15" cy="18" r="2"/>',
-      url:null },
+      url:"apps/radar-de-personas.html" },
     { n:6, name:"Copiloto en gafas", muse:"Copiloto en gafas", kind:"sim", tag:"Sim", p:"",
       desc:"Contexto susurrado en las RayNeo iO: quién es, de qué hablasteis y qué quedó pendiente.",
       g:'<path d="M4 20h9l3-4h16l3 4h9v10h-9l-3 4H16l-3-4H4Z"/><path d="M17 25h14" stroke-dasharray="3 3"/>',
-      url:null },
+      url:"apps/copiloto-gafas.html" },
     { n:7, name:"Máquina del tiempo personal", muse:"Máquina del tiempo personal", kind:"foto", tag:"Foto", p:"",
       desc:"Un dial de meses para revivir tu vida: qué te preocupaba, qué decidiste, qué prometiste.",
       g:'<circle cx="24" cy="24" r="17"/><path d="M24 13v11l8 5"/><circle cx="24" cy="24" r="1.8" class="fill"/><path d="M24 4v4M44 24h-4M24 44v-4M4 24h4"/>',
-      url:null },
+      url:"apps/maquina-del-tiempo.html" },
     { n:8, name:"Entrenador de vida", muse:"Entrenador de vida", kind:"foto", tag:"Foto", p:"",
       desc:"Tu mente medida: temas dominantes, energía por día, palabras bajo tensión y misión diaria.",
       g:'<path d="M4 30h9l4-14 6 22 5-16 3 8h13"/><circle cx="23" cy="38" r="2.2" class="fill"/>',
-      url:null }
+      url:"apps/entrenador-de-vida.html" }
   ];
 
   var $ = function(s){ return document.querySelector(s); };
@@ -391,7 +391,7 @@
       '<svg class="glyph" viewBox="0 0 48 48" aria-hidden="true">'+a.g+'</svg>'+
       '<h3>'+a.name+'</h3>'+
       '<span class="desc">'+a.desc+'</span>'+
-      '<span class="go"><span>Abrir en Muse</span><span class="hint">Pulsa</span><span class="arrow">→</span></span>';
+      '<span class="go"><span>Abrir app</span><span class="hint">Pulsa</span><span class="arrow">→</span></span>';
     w.appendChild(b); grid.appendChild(w);
   });
 
@@ -405,7 +405,7 @@
     $("#mName").textContent = a.muse;
     $("#mOpen").className = "btn pri";
     if (a.url){
-      $("#mDesc").textContent = "Se abre en una pestaña nueva.";
+      $("#mDesc").textContent = "Se abre directamente.";
       $("#mOpen").textContent = "Abrir app ↗";
     } else {
       $("#mDesc").textContent = "Espacio privado dentro de Muse · barra lateral, busca este nombre y tócalo. Copia el nombre si lo necesitas.";
@@ -435,7 +435,7 @@
     if (!b) return;
     var i = parseInt(b.getAttribute("data-i"),10);
     var a = APPS[i];
-    if (a && a.url){ window.open(a.url, "_blank", "noopener"); return; }
+    if (a && a.url){ window.location.href = a.url; return; }
     openSheet(i);
   });
   modal.addEventListener("click", function(e){
@@ -444,7 +444,7 @@
   document.addEventListener("keydown", function(e){ if (e.key === "Escape") closeSheet(); });
   $("#mOpen").addEventListener("click", function(){
     if (!current) return;
-    if (current.url){ window.open(current.url, "_blank", "noopener"); return; }
+    if (current.url){ window.location.href = current.url; return; }
     var btn = this;
     copyText(current.muse, function(){
       btn.classList.add("ok"); btn.textContent = "Copiado ✓";

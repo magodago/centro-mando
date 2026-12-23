@@ -1,0 +1,505 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>Radar de personas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#050807; --panel:#0a100d; --panel2:#0d1511; --line:#1d2b23; --line2:#2a3d31;
+  --ink:#e8f2ec; --mut:#93a89b; --dim:#64766b;
+  --grn:#3dff9e; --cyn:#39d5e8; --amb:#ffb648; --red:#ff6b5e; --vio:#c4b5fd;
+  --mono:"IBM Plex Mono",ui-monospace,monospace; --sans:"Archivo",system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased;
+  background-image:radial-gradient(1100px 600px at 50% -10%,rgba(61,255,158,.07),transparent 60%)}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:none;min-height:36px}
+.wrap{max-width:1240px;margin:0 auto;padding:20px 18px calc(48px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.mono{font-family:var(--mono)}
+/* ---------- cabecera ---------- */
+header{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 28px;padding:14px 0 18px;border-bottom:1px solid var(--line)}
+h1{font-size:clamp(30px,5.4vw,52px);font-weight:800;letter-spacing:-.02em;line-height:.98;text-transform:uppercase}
+h1 .thin{color:var(--grn)}
+.sub{color:var(--mut);font-size:15px;max-width:560px;line-height:1.5}
+.stats{margin-left:auto;display:flex;gap:26px}
+.stat b{display:block;font-family:var(--mono);font-size:26px;font-weight:600;color:var(--ink)}
+.stat span{font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+/* ---------- héroe ---------- */
+.hero{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(300px,.85fr);gap:18px;margin-top:18px}
+.radar-box{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px}
+.radar-head{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:2px 4px 10px}
+.radar-head .t{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--mut)}
+.live{display:inline-flex;align-items:center;gap:7px;font-family:var(--mono);font-size:11px;color:var(--grn);letter-spacing:.1em}
+.live i{width:7px;height:7px;border-radius:50%;background:var(--grn);box-shadow:0 0 10px var(--grn);animation:blink 2.2s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.25}}
+#radar{display:block;width:100%;aspect-ratio:1/1;touch-action:manipulation}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;padding:12px 4px 2px;font-size:12.5px;color:var(--mut)}
+.legend span{display:inline-flex;align-items:center;gap:7px}
+.dot{width:9px;height:9px;border-radius:50%;flex:none}
+.sq{width:9px;height:9px;border-radius:2px;flex:none;background:var(--vio)}
+.side{display:flex;flex-direction:column;gap:18px;min-width:0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px}
+.card h2{font-size:13px;font-family:var(--mono);font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--mut);margin-bottom:6px}
+.card .note{font-size:13px;color:var(--dim);line-height:1.5;margin-bottom:12px}
+.cold-row{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:11px 8px;border-top:1px solid var(--line);border-radius:8px}
+.cold-row:hover{background:var(--panel2)}
+.cold-row .nm{font-weight:700;font-size:16px}
+.cold-row .meta{font-size:12.5px;color:var(--mut)}
+.cold-row .days{margin-left:auto;text-align:right;font-family:var(--mono);font-size:13px;white-space:nowrap}
+.cold-row .days small{display:block;color:var(--dim);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase}
+.thread{padding:12px 0;border-top:1px solid var(--line)}
+.thread:first-of-type{border-top:none;padding-top:2px}
+.thread b{font-size:15.5px}
+.thread p{font-size:13.5px;color:var(--mut);line-height:1.55;margin-top:3px}
+.thread .when{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--amb)}
+.thread .ok{color:var(--grn)}
+/* ---------- controles ---------- */
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:26px 0 6px}
+.controls h2{font-size:22px;font-weight:800;letter-spacing:-.01em;margin-right:auto}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{padding:8px 14px;border:1px solid var(--line2);border-radius:999px;font-size:13.5px;font-weight:600;color:var(--mut);transition:.15s}
+.chip:hover{color:var(--ink);border-color:var(--mut)}
+.chip.on{background:var(--grn);border-color:var(--grn);color:#04120a}
+.search{display:flex;align-items:center;gap:8px;border:1px solid var(--line2);border-radius:999px;padding:0 14px;min-height:40px}
+.search input{background:none;border:none;outline:none;width:150px;font-size:14.5px;color:var(--ink)}
+.search input::placeholder{color:var(--dim)}
+select{background:var(--panel);border:1px solid var(--line2);border-radius:999px;padding:9px 14px;font-size:13.5px;font-weight:600;color:var(--mut);min-height:40px}
+/* ---------- tarjetas ---------- */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(258px,1fr));gap:14px;margin-top:14px}
+.pcard{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;text-align:left;width:100%;transition:border-color .15s,transform .15s;display:block}
+.pcard:hover{border-color:var(--line2);transform:translateY(-2px)}
+.pcard .top{display:flex;align-items:flex-start;gap:10px}
+.pcard .nm{font-size:19px;font-weight:800;letter-spacing:-.01em;line-height:1.15}
+.badge{margin-left:auto;flex:none;font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--mut);border:1px solid var(--line2);padding:4px 8px;border-radius:999px}
+.temp{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:13px;font-weight:600}
+.temp .ago{color:var(--mut);font-weight:500}
+.pcard .row{display:flex;gap:18px;margin-top:12px;font-family:var(--mono);font-size:12px;color:var(--dim)}
+.pcard .row b{color:var(--ink);font-size:15px;display:block}
+.spark{display:block;width:100%;height:34px;margin-top:12px}
+.cats{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.cats span{font-size:11.5px;color:var(--mut);background:var(--panel2);border:1px solid var(--line);padding:3px 9px;border-radius:999px}
+.empty{grid-column:1/-1;text-align:center;color:var(--mut);padding:44px 10px;font-size:15px}
+/* ---------- ficha ---------- */
+.scrim{position:fixed;inset:0;background:rgba(2,6,4,.72);backdrop-filter:blur(3px);opacity:0;pointer-events:none;transition:.2s;z-index:40}
+.scrim.on{opacity:1;pointer-events:auto}
+.sheet{position:fixed;z-index:41;background:var(--panel);border:1px solid var(--line2);overflow-y:auto;
+  right:0;top:0;height:100dvh;width:min(520px,100vw);transform:translateX(105%);transition:transform .28s cubic-bezier(.3,.8,.3,1);
+  padding:22px 22px calc(34px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.sheet.on{transform:none}
+.sheet .close{position:sticky;top:0;float:right;width:40px;height:40px;border:1px solid var(--line2);border-radius:50%;font-size:17px;color:var(--mut);background:var(--panel)}
+.sheet h3{font-size:32px;font-weight:800;letter-spacing:-.02em;line-height:1.05;padding-right:48px}
+.sheet .rel{color:var(--mut);font-size:14.5px;line-height:1.55;margin-top:10px}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0}
+.kpi{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px}
+.kpi b{font-family:var(--mono);font-size:20px;display:block}
+.kpi span{font-size:11px;color:var(--dim);text-transform:uppercase;letter-spacing:.08em}
+.sheet h4{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--mut);margin:24px 0 10px}
+.bars{display:flex;align-items:flex-end;gap:3px;height:74px;border-bottom:1px solid var(--line2);padding-top:6px}
+.bars i{flex:1;background:var(--grn);border-radius:2px 2px 0 0;min-height:2px;opacity:.9}
+.bars i.zero{background:var(--line2);opacity:.5}
+.bars-x{display:flex;justify-content:space-between;font-family:var(--mono);font-size:10px;color:var(--dim);margin-top:6px}
+.co{display:flex;flex-wrap:wrap;gap:8px}
+.co button{border:1px solid var(--line2);border-radius:999px;padding:8px 13px;font-size:13.5px;font-weight:600}
+.co button:hover{border-color:var(--grn);color:var(--grn)}
+.co button small{color:var(--dim);font-family:var(--mono)}
+.mem{border-top:1px solid var(--line);padding:13px 0}
+.mem .mt{font-weight:700;font-size:15px;line-height:1.35}
+.mem .md{font-family:var(--mono);font-size:11px;color:var(--dim);letter-spacing:.06em;text-transform:uppercase;margin:4px 0 6px}
+.mem p{font-size:13.5px;color:var(--mut);line-height:1.6}
+.method{margin-top:30px;border-top:1px solid var(--line);padding-top:18px;color:var(--dim);font-size:13px;line-height:1.7;max-width:820px}
+.method b{color:var(--mut)}
+@media(max-width:900px){
+  .hero{grid-template-columns:1fr}
+  .stats{margin-left:0}
+  .sheet{top:auto;bottom:0;left:0;right:0;width:100vw;height:min(88dvh,900px);border-radius:20px 20px 0 0;transform:translateY(105%)}
+  .sheet.on{transform:none}
+  .controls h2{width:100%}
+  .search{flex:1}.search input{width:100%}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Radar de <span class="thin">personas</span></h1>
+      <p class="sub" style="margin-top:10px">Tu gente según tus propios recuerdos: quién sigue en tu órbita, quién lleva tiempo sin aparecer y qué hilos tienes abiertos de verdad. Temperaturas calculadas al <b style="color:var(--ink)">21 sep 2026</b>, fin de tu exportación OMI.</p>
+    </div>
+    <div class="stats">
+      <div class="stat"><b>26</b><span>personas</span></div>
+      <div class="stat"><b>168</b><span>menciones</span></div>
+      <div class="stat"><b>1.263</b><span>recuerdos</span></div>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="radar-box">
+      <div class="radar-head">
+        <span class="t">Distancia = tiempo sin aparecer en tus recuerdos</span>
+        <span class="live"><i></i>BARRIDO</span>
+      </div>
+      <canvas id="radar" aria-label="Radar de personas: toca un punto para ver su ficha"></canvas>
+      <div class="legend" id="legend"></div>
+    </div>
+
+    <div class="side">
+      <div class="card">
+        <h2>Se están enfriando</h2>
+        <p class="note">Personas con peso en tus recuerdos (3+ menciones) que más tiempo llevaban sin aparecer al 21 sep 2026. Ojo: que no salgan en OMI no significa que no hables con ellas.</p>
+        <div id="coldList"></div>
+      </div>
+      <div class="card">
+        <h2>Hilos abiertos conocidos</h2>
+        <p class="note">Lo único que consta en tu memoria sobre respuestas pendientes. Del resto no hay dato, y no me lo invento.</p>
+        <div class="thread">
+          <span class="when">Miércoles 23 dic 2026</span>
+          <b style="display:block;margin-top:2px">Adri — conversación pendiente</b>
+          <p>Hablar del catálogo de mayo, el plan 2027 de NeoLabs y la posible cuota plana de 2.000&nbsp;€/mes.</p>
+        </div>
+        <div class="thread">
+          <span class="when ok">Respondido · 18 dic 2026</span>
+          <b style="display:block;margin-top:2px">Rebeca Belejo — sin deuda</b>
+          <p>Te escribió por la excursión al cine del 22 dic y le respondiste en el hilo. Nada pendiente con ella.</p>
+        </div>
+        <div class="thread">
+          <span class="when">Sin contacto directo registrado</span>
+          <b style="display:block;margin-top:2px">Milagros Barrera</b>
+          <p>Solo correos a las familias del Colegio Aquila (último, 15 dic). No consta que te deba respuesta ni tú a ella.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="controls">
+    <h2>Toda tu gente</h2>
+    <div class="chips" id="chips">
+      <button class="chip on" data-f="all">Todas</button>
+      <button class="chip" data-f="nombre">Con nombre</button>
+      <button class="chip" data-f="rol">Roles</button>
+      <button class="chip" data-f="cold">Enfriándose o frías</button>
+      <button class="chip" data-f="memoria">Solo en tu memoria</button>
+    </div>
+    <label class="search"><span aria-hidden="true">⌕</span><input id="q" type="search" placeholder="Buscar persona…" aria-label="Buscar persona"></label>
+    <select id="sort" aria-label="Ordenar">
+      <option value="n">Más menciones</option>
+      <option value="recent">Última mención reciente</option>
+      <option value="cold">Más tiempo sin aparecer</option>
+      <option value="az">A–Z</option>
+    </select>
+  </div>
+  <div class="grid" id="grid"></div>
+
+  <p class="method"><b>Cómo se mide.</b> 23 personas y roles salen de menciones reales curadas en los resúmenes de tus 1.263 recuerdos OMI exportados (21 ene 2025 – 21 sep 2026); la «temperatura» cuenta los días desde la última mención hasta el 21 sep 2026, fin de la exportación. Adri, Rebeca Belejo y Milagros Barrera no aparecen con ese nombre en OMI: están en tu memoria reciente (dic 2026) y por eso orbitan fuera del radar, en violeta. <b>Lo que esto no sabe:</b> una mención no es un contacto, y la ausencia en recuerdos no prueba distancia real — tu familia, por ejemplo, vive fuera de OMI a diario. Las relaciones no nombradas en tu memoria se dejan como «no consta», sin inventar parentescos. Espacio privado: no compartas esta página.</p>
+</div>
+
+<div class="scrim" id="scrim"></div>
+<aside class="sheet" id="sheet" aria-hidden="true">
+  <button class="close" id="closeBtn" aria-label="Cerrar ficha">✕</button>
+  <div id="sheetBody"></div>
+</aside>
+
+<script>
+var DATA = {"months": ["2025-01", "2025-02", "2025-03", "2025-04", "2025-05", "2025-06", "2025-07", "2025-08", "2025-09", "2025-10", "2025-11", "2025-12", "2026-01", "2026-02", "2026-03", "2026-04", "2026-05", "2026-06", "2026-07", "2026-08", "2026-09"], "people": [{"name": "Amigos / amigas", "kind": "rol", "n": 29, "first": "2025-02-07", "last": "2026-02-11", "days": 222, "cats": [["Personal", 6], ["Social", 6], ["Familia", 3], ["Viajes", 3], ["Educación", 3], ["Ocio", 2], ["Filosofía", 2], ["Crianza", 1], ["Psicología", 1], ["Finanzas", 1], ["Legal", 1]], "monthly": [0, 5, 5, 2, 3, 0, 7, 5, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0], "co": [["Hijas / hija", 1], ["Néstor", 1], ["Madre / mamá", 1]], "recent": 0, "prev": 2, "mems": [{"t": "Partida De Impostores Entre Amigos", "d": "2026-02-11", "c": "Ocio", "s": "Conversación informal durante una partida de un juego de impostores. Los participantes debaten pistas y votaciones, intentan distinguir al impostor y comentan que las pruebas parecían demasiado evidentes y que un jugador había sido elegido como impostor varias veces al azar. También proponen permiti"}, {"t": "Familia Analiza Apoyo Escolar y Salud", "d": "2025-10-14", "c": "Familia", "s": "La conversación gira en torno a preocupaciones familiares relacionadas con el apoyo académico y emocional de un estudiante que tiene dificultades para entender a su profesora. Se menciona la intervención de un terapeuta y la importancia de comunicar los problemas. Además, se discute un caso de salud"}, {"t": "Amigas Seleccionan Ropa y Organizan Pago", "d": "2025-08-21", "c": "Personal", "s": "Dos amigas conversan mientras revisan ropa en una tienda, discutiendo tallas, precios y estilos de prendas como vaqueros y faldas. Deciden cuáles probarse y quién paga, mencionando ofertas y colecciones pasadas. Una de ellas confirma que pagará y debe dinero a la otra, acordando saldar la deuda en e"}, {"t": "Amigos Conversan Sobre Vida Cotidiana y Gastos", "d": "2025-08-21", "c": "Social", "s": "Los participantes discuten aspectos de la vida diaria, incluyendo rutinas de fin de semana dedicadas al fútbol, el uso y estado de los móviles, y comentarios sobre gastos y responsabilidades compartidas, como la comida y el pago de servicios. Se mencionan comparaciones entre estilos de vida y refere"}, {"t": "Grupo Decide Juego De Mesa Para La Noche", "d": "2025-08-16", "c": "Social", "s": "Un grupo de amigos conversa sobre qué juego de mesa jugar entre opciones como Monopoly, Fórmula y Virus. Hay menciones a dinámicas de preguntas divertidas, anécdotas y organización para tomar una foto grupal. También se mencionan comentarios casuales sobre el clima y cuidados de personas con Alzheim"}, {"t": "Familia Organiza Reunión y Logística de Dormir", "d": "2025-08-16", "c": "Familia", "s": "La conversación gira en torno a la organización de una reunión familiar o de amigos, abordando detalles como bebidas aptas para celíacos, la disposición para dormir de cinco personas, turnos para dormir según el sueño de cada uno y la logística de llegada y ubicación. También se mencionan altas temp"}, {"t": "Familia Organiza Cena Y Visita De Amiga", "d": "2025-08-16", "c": "Familia", "s": "Conversación sobre las opciones para que una amiga de la hija venga a casa. Se discuten alternativas de comida (McDonald's, Burger King, tacos en casa) y la posibilidad de que la invitada pase la noche. Se mencionan diferencias entre invitar a chicos o chicas y la logística de recoger a más personas"}, {"t": "Familia Explora El Desierto En Quads", "d": "2025-07-20", "c": "Viajes", "s": "Conversación informal entre familiares o amigos en la que se describe una excursión por el desierto montando en quads y una próxima visita para montar en camello. Se comparte el entusiasmo por el paisaje, el clima y la experiencia, se mencionan fotos que serán enviadas y se comentan detalles logísti"}, {"t": "Amigos Exploran Tiendas en Marrakech", "d": "2025-07-16", "c": "Viajes", "s": "Dos personas conversan mientras pasean por las calles de Marrakech, comentando sobre la falta de gente debido a que es miércoles. Hablan sobre ver tiendas, comprar ropa y accesorios, y planifican avanzar por la zona para seguir explorando. Se menciona la posibilidad de que una de ellas compre algo q"}, {"t": "Conversación Sobre Seguridad y Preparación de Comida", "d": "2025-07-16", "c": "Personal", "s": "La conversación aborda preocupaciones sobre la seguridad de las mujeres en León debido a agresiones sexuales, discutiendo la ubicación de plazas más seguras y la importancia de zonas bien iluminadas. Luego, el diálogo gira en torno a la preparación de una comida para amigas, resaltando la falta de i"}, {"t": "Pregunta Sobre El Significado De Procrastinar", "d": "2025-07-13", "c": "Educación", "s": "Un interlocutor pregunta a un amigo qué significa procrastinar, buscando aclaración sobre el término."}, {"t": "Solicitan Recomendación de Restaurante Local", "d": "2025-07-13", "c": "Personal", "s": "Un amigo pide una recomendación de restaurante en Iles Castoledo, buscando sugerencias para comer en la zona."}, {"t": "Planifica Ir a la Piscina con Amigos", "d": "2025-07-12", "c": "Personal", "s": "La persona comenta que hoy irá a la piscina debido al calor y espera disfrutar la jornada en compañía de amigos."}, {"t": "Amigo Espera Mensaje De Su Amistad", "d": "2025-07-11", "c": "Personal", "s": "Un usuario realiza una prueba para comprobar si su amigo puede escucharle y le anima a enviarle un mensaje, resaltando la importancia de su amistad y el deseo de recibir noticias de él."}, {"t": "Discusión sobre la evaluación y el rendimiento escolar", "d": "2025-05-10", "c": "Educación", "s": "La conversación gira en torno a la evaluación del rendimiento escolar y cómo los resultados pueden influir en la percepción de un colegio. Se menciona que el ranking de los colegios puede verse afectado si uno de ellos tiene un rendimiento significativamente bajo. Además, se discute la apariencia y "}, {"t": "Cena con amigos", "d": "2025-05-10", "c": "Social", "s": "Los hablantes discuten sobre la cena con amigos y la hora en que suelen cenar. Se menciona que los restaurantes suelen cerrar a las nueve y que es habitual que cenen a las ocho. También se menciona la posibilidad de encontrarse en un lugar específico antes de la cena."}, {"t": "Planificación de actividades escolares", "d": "2025-05-05", "c": "Crianza", "s": "La conversación gira en torno a las actividades escolares de los niños, incluyendo una excursión a Alcalá de Henares y la posible visita de un amigo. Se menciona la participación en una actividad comercial y la conexión con un director de cine."}, {"t": "Planificación de Comidas y Reuniones", "d": "2025-04-16", "c": "Social", "s": "En la conversación se discute sobre la compra de pollo y otros alimentos, así como la organización de visitas y reuniones con amigos. Se menciona la preparación de varios vídeos de presentación, el uso de tecnología para compartir contenido, y la dificultad que se presenta al intentar enviar vídeos "}, {"t": "Conversación sobre tics y experiencias personales", "d": "2025-04-08", "c": "Psicología", "s": "La conversación se centra en una discusión sobre los tics, experiencias personales con ellos y cómo afectan la vida diaria. También se menciona la presentación de una amiga llamada Sara, quien parece estar involucrada en actividades relacionadas con los tics. Se habla sobre la aceptación social de l"}, {"t": "Conversación sobre viajes y experiencias gastronómicas", "d": "2025-03-28", "c": "Viajes", "s": "La conversación gira en torno a experiencias personales relacionadas con el frío, las visitas a amigos, y una crítica a un restaurante llamado Amazonia. Se discute sobre la posibilidad de visitar a amigos en julio o agosto, y se menciona una mala experiencia en el restaurante Amazonia, sugiriendo qu"}, {"t": "Conversación sobre series y música", "d": "2025-03-13", "c": "Ocio", "s": "La conversación gira en torno a series de televisión y música. Los interlocutores mencionan una serie donde cada temporada representa 24 horas y destacan a dos personajes favoritos, comparándolos con Dexter. También hablan de un grupo musical, 'El último de la fila', mencionando a Manolo García y co"}, {"t": "Problemas financieros y técnicos", "d": "2025-03-12", "c": "Finanzas", "s": "La conversación aborda varios temas, incluyendo problemas financieros y técnicos. Los interlocutores hablan sobre la comida de los gatos, el estado de algunas pantallas eliminadas, y la gestión de dinero, incluyendo la retirada de fondos y deudas con amigos. También se menciona la administración de "}, {"t": "Conversación nocturna entre amigos", "d": "2025-03-07", "c": "Social", "s": "La conversación es una charla nocturna entre amigos donde se menciona el cansancio por el trabajo durante la semana, y la posibilidad de dormir hasta tarde al día siguiente. Hablan sobre el efecto del alcohol y los dolores de cabeza que provoca en algunos de ellos. También se mencionan bromas y chis"}, {"t": "Consejos para mejorar el estudio de Néstor", "d": "2025-03-07", "c": "Educación", "s": "La conversación se centra en la necesidad de que Néstor mejore sus hábitos de estudio. Se enfatiza la importancia de organizar el tiempo y dedicar al menos una hora diaria al estudio, incluso durante el fin de semana y días festivos. Se menciona la falta de responsabilidad y el riesgo de repetir cur"}, {"t": "Reflexiones sobre una conversación entre amigos", "d": "2025-02-25", "c": "Filosofía", "s": "La conversación entre los interlocutores gira en torno a observaciones sobre la vida cotidiana. Hablan de vuelos, comidas y hacen referencia a un consejo paternal sobre la importancia de escuchar más. También se menciona a una persona con características físicas particulares, como tener la cabeza ra"}, {"t": "Conversación personal sobre temas filosóficos y anécdotas", "d": "2025-02-17", "c": "Filosofía", "s": "La conversación parece ser una charla informal entre amigos, donde se mencionan temas de filosofía, brujería y anécdotas personales. Se habla de situaciones pasadas y se expresan emociones como la pena y el miedo. También hay una mención a tomar una foto para capturar un momento particular."}, {"t": "Investigación sobre un asesino", "d": "2025-02-14", "c": "Legal", "s": "La conversación gira en torno a una investigación policial en la que se sigue a una persona que es considerada la 'topo' dentro de la policía. Se están tomando medidas para seguir a esta persona ya que se cree que puede llevar al asesino. Además, se comenta sobre una situación personal de uno de los"}, {"t": "Planificación de una salida a un escape room", "d": "2025-02-08", "c": "Social", "s": "La conversación gira en torno a la planificación de una salida con amigos a un escape room con temática de Indiana Jones. Se mencionan ubicaciones, el tiempo límite para completar el escape room y la necesidad de elegir un nombre para el grupo. Se considera ir a cenar a un Burger después de la activ"}, {"t": "Conversación sobre irritación, recetas y planes de comida", "d": "2025-02-07", "c": "Personal", "s": "La conversación trata sobre una posible irritación que podría ser causada por sudor o movimiento. También se discute brevemente sobre recetas y frases lógicas. Luego, los hablantes mencionan a un amigo que era profesor y ahora trabaja como mago en cruceros. Se habla sobre la preparación de una comid"}]}, {"name": "David", "kind": "nombre", "n": 28, "first": "2025-01-27", "last": "2026-08-19", "days": 33, "cats": [["Trabajo", 10], ["Negocios", 5], ["Finanzas", 3], ["Personal", 2], ["Ocio", 2], ["Música", 2], ["Salud", 1], ["Emprendimiento", 1], ["Legal", 1], ["Deporte", 1]], "monthly": [4, 3, 2, 11, 1, 0, 3, 1, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0], "co": [["Daniela", 3], ["Noah", 3], ["José", 1], ["Daniel", 1]], "recent": 1, "prev": 0, "mems": [{"t": "José Y David Definen Nuevas Webs", "d": "2026-08-19", "c": "Negocios", "s": "José y David analizan la renovación de varias páginas web, especialmente la del gimnasio y la de una agencia de viajes. David recomienda comenzar con una web básica pero visualmente profesional para mejorar la primera impresión, definir si habrá reservas, formularios, WhatsApp, bases de datos y mant"}, {"t": "David Ortiz Reflexiona Sobre Cambios Generacionales", "d": "2025-09-20", "c": "Personal", "s": "David Ortiz narra un encuentro casual en la calle donde conversa con una persona sobre su antiguo trabajo y discuten cómo han cambiado diferentes aspectos de la vida, resaltando el progreso y las mejoras en la calidad de vida con el paso del tiempo."}, {"t": "David Coordina Medicación Con Farmacia Y Médico", "d": "2025-09-10", "c": "Salud", "s": "David contacta con Miriam para informar que ha conseguido el medicamento en una farmacia, aunque solo había una unidad disponible. Miriam decide llamar a otra farmacia (Toledo) para gestionar la situación. David menciona que irá al médico para que le cambien la prescripción."}, {"t": "Recogen Cinco Pizzas Para David Ortiz", "d": "2025-08-16", "c": "Personal", "s": "Una persona indica que va a recoger cinco pizzas bajo el nombre de David Ortiz y menciona que van juntos, sugiriendo que está acompañado para esta tarea."}, {"t": "Solicitan Canción Sobre Viaje a Marrakech", "d": "2025-07-12", "c": "Ocio", "s": "Se solicita la creación de una canción que relate la experiencia de David, Noah y Daniela durante su viaje por Marrakech. No se discuten otros temas ni detalles adicionales."}, {"t": "Componen Canción Sobre Viaje A Marrakech", "d": "2025-07-12", "c": "Música", "s": "Se propone crear una canción sobre David, Noah y Daniela para su viaje a Marrakech. Se menciona entusiastamente la posibilidad de que otra persona también se una al viaje."}, {"t": "Solicitan Canción Sobre Viaje a Marrakech", "d": "2025-07-12", "c": "Música", "s": "Un participante solicita la creación de una canción que narre la experiencia de David, Noah y Daniela viajando juntos por Marrakech. No se desarrolla la canción ni se discuten otros temas adicionales."}, {"t": "Consulta sobre Juegos y Equipos", "d": "2025-05-23", "c": "Ocio", "s": "David consulta a Pablo sobre recomendaciones de juegos y equipos, mencionando su falta de experiencia y decepciones previas. Hablan sobre la versatilidad de ciertos juegos y equipos, así como sobre un producto específico (Joker en Power) que David ha adquirido. Acordaron que Pablo le avisará sobre l"}, {"t": "Reunion para coordinar actividades", "d": "2025-04-16", "c": "Trabajo", "s": "A meeting is scheduled to discuss activities and device usage on April 16, 2025, from 5pm to 5:30pm (CEST). The organizer of the meeting is David Ortiz."}, {"t": "Reunion para coordinar actividades", "d": "2025-04-16", "c": "Trabajo", "s": "Notification of an upcoming meeting scheduled for April 16, 2025, to coordinate activities and discuss the use of a device. The meeting is organized by David Ortiz."}, {"t": "Reunion for Activity Coordination", "d": "2025-04-16", "c": "Trabajo", "s": "A meeting is scheduled for April 16, 2025, from 5:00 PM to 5:30 PM (CEST) to discuss activities and the use of a device. The meeting will be organized by David Ortiz."}, {"t": "Reunión para coordinar actividades", "d": "2025-04-16", "c": "Trabajo", "s": "Upcoming meeting scheduled for April 16, 2025, from 5:00 PM to 5:30 PM (CEST) to discuss activity coordination and device usage. The meeting will be organized by David Ortiz."}, {"t": "Reunión para coordinar actividades", "d": "2025-04-16", "c": "Trabajo", "s": "Upcoming meeting scheduled on April 16, 2025, from 5:00 PM to 5:30 PM (CEST) to discuss activities and device usage. Organizer: David Ortiz (dortizs76@gmail.com)."}, {"t": "Reunión para coordinar actividades", "d": "2025-04-16", "c": "Trabajo", "s": "A meeting scheduled for April 16, 2025, from 5pm to 5:30pm CEST to discuss activities and the use of a device. Organizer: David Ortiz (dortizs76@gmail.com)."}, {"t": "Meeting for Activity Coordination", "d": "2025-04-16", "c": "Trabajo", "s": "An upcoming meeting scheduled for April 16, 2025, from 5 PM to 5:30 PM (CEST) to discuss activity coordination and the use of a device. The meeting will be organized by David Ortiz."}, {"t": "Reunión para coordinar actividades", "d": "2025-04-16", "c": "Trabajo", "s": "A meeting is scheduled on April 16, 2025, from 5pm to 5:30pm (CEST) to discuss activities and the use of a device. The organizer of the meeting is David Ortiz."}, {"t": "Conversación sobre Bizarrap y su estilo", "d": "2025-04-15", "c": "Emprendimiento", "s": "En la conversación se discute sobre Bizarrap, un DJ conocido por sus colaboraciones con artistas como Shakira. Se menciona su estilo distintivo de usar gafas grandes y gorra, y se hace referencia a una anécdota en la que un conocido, David Broncano, comenta sobre su inteligencia y su presencia en ev"}, {"t": "Propuesta de Reunión para Producto de Pádel", "d": "2025-04-02", "c": "Negocios", "s": "El correo electrónico se centra en la programación de una reunión para discutir un accesorio innovador para el pádel, que podría revolucionar la experiencia de los jugadores. El remitente, David Ortiz, se ofrece a realizar una videollamada o una visita en persona a las oficinas en Madrid. Se mencion"}, {"t": "Sesión de Reporting y Management and Control", "d": "2025-04-01", "c": "Trabajo", "s": "Upcoming meeting scheduled for April 1, 2025, from 3:00 PM to 3:30 PM (CEST) to discuss the latest aspects of reporting and management control. The meeting is organized by David Ortiz."}, {"t": "Transferencia en Progreso", "d": "2025-03-30", "c": "Finanzas", "s": "Se ha confirmado que la transferencia de 774€ para David Ortiz Serrano, con el concepto 'Pensión móviles decesos', está en marcha y llegará a su cuenta terminada en 8905 el 31 de marzo de 2025. No hay comisiones por transferencias nacionales e internacionales SEPA por menos de 50,000€. Se recomienda"}, {"t": "Renovación de seguro de automóvil", "d": "2025-03-14", "c": "Finanzas", "s": "David Ortiz se comunica con su aseguradora para revisar y renovar su póliza de seguro de automóvil. Durante la conversación, se discute que el seguro actual incluye cobertura de robo, incendio, asistencia y accidentes, y el precio ha aumentado a 282 euros. David encuentra que la póliza es más cara q"}, {"t": "Confirmación de modalidad de trabajo remoto", "d": "2025-02-28", "c": "Trabajo", "s": "La conversación gira en torno a la confirmación de que el hablante (David) está bajo la modalidad de trabajo completamente remoto. Se menciona que Ignacio Ramos Pelló será el contacto para cualquier aclaración. Además, David comenta que no asistirá el lunes y espera que alguien se ponga en contacto "}, {"t": "Discusión sobre hipoteca", "d": "2025-02-12", "c": "Finanzas", "s": "David está considerando una hipoteca para una compra de 180,000 euros. Inicialmente, no quiere aportar ahorros, pero el porcentaje de financiación necesario no lo permite. Se calcula la hipoteca con 36,000 euros de ahorros. Se acuerda una cita con un experto de riesgos para discutir más detalles."}, {"t": "Procedimiento de Despido y Reclamación", "d": "2025-02-03", "c": "Legal", "s": "La conversación es entre David Ortiz, presidente del comité de empresa de GPT, y Juan David, sobre el proceso de despido disciplinario que está enfrentando Juan. David explica que debe abrir una papeleta en el SMAC y que generalmente, en estos casos, la empresa termina ofreciendo la indemnización co"}, {"t": "Presentación del accesorio magnético para palas de pádel", "d": "2025-01-28", "c": "Deporte", "s": "David Ortiz, un Project Manager experto en inteligencia artificial, presenta un accesorio magnético innovador llamado PathleMax. Este accesorio está diseñado para sujetar palas de pádel al pantalón con comodidad, resolviendo el problema común de dónde dejar la pala. David está buscando colaboración "}, {"t": "Presentación del accesorio PaddleMAG", "d": "2025-01-28", "c": "Negocios", "s": "David Ortiz, un project manager y experto en inteligencia artificial, presenta PaddleMAG, un accesorio magnético diseñado para sujetar palas de pádel al pantalón. Este producto innovador busca solucionar un problema común entre los jugadores: dónde dejar la pala. PaddleMAG es ligero, compacto, resis"}, {"t": "Reunión y colaboración empresarial", "d": "2025-01-27", "c": "Negocios", "s": "David Ortiz, un project manager en inteligencia artificial, discute con otro interlocutor la posibilidad de colaborar en un proyecto. Han tenido una primera reunión con otra empresa y están interesados en formalizar un acuerdo. Ambos acuerdan tener una reunión el lunes 3 de febrero para discutir más"}, {"t": "Discusión sobre un accesorio innovador de pádel", "d": "2025-01-27", "c": "Negocios", "s": "David Ortiz se comunica con Daniel para hablar sobre un accesorio innovador para jugadores de pádel. David agradece a Daniel por su tiempo y explica que el accesorio resuelve un problema común entre los jugadores. Aunque no puede compartir muchos detalles sin un acuerdo de confidencialidad, enfatiza"}]}, {"name": "Madre / mamá", "kind": "rol", "n": 18, "first": "2025-01-27", "last": "2026-08-03", "days": 49, "cats": [["Familia", 10], ["Personal", 2], ["Viajes", 1], ["Crianza", 1], ["Otros", 1], ["Ocio", 1], ["Legal", 1], ["Negocios", 1]], "monthly": [3, 1, 4, 2, 0, 0, 3, 2, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0], "co": [["Padre / papá", 3], ["Hijo", 2], ["Néstor", 1], ["Hermana", 1], ["Hijas / hija", 1], ["Hermano", 1], ["Amigos / amigas", 1]], "recent": 1, "prev": 2, "mems": [{"t": "Familia Coordina Vuelo Y Trámites", "d": "2026-08-03", "c": "Viajes", "s": "La conversación gira en torno a un viaje con tensión por controles de documentación, policía y acceso en el aeropuerto. Se comenta que los papeles parecen estar mal o incompletos, especialmente sobre quién figura como padre y madre en el documento, y que podrían tener que pasar por policía nacional "}, {"t": "Conversación Sobre Salud Delicada De Un Conocido", "d": "2026-02-11", "c": "Familia", "s": "La conversación gira en torno a la preocupación por la salud de una tercera persona, aparentemente con un tumor y una posible operación que podría salir bien o mal. Se comenta que esta persona ya había contado su situación a Jenny, que hace tiempo que no da señales en Facebook y que la madre podría "}, {"t": "Padre Insiste En Rutina De Higiene", "d": "2025-10-14", "c": "Familia", "s": "Una conversación entre padre e hijo sobre la necesidad de ducharse. El padre insiste en que el hijo debe ducharse y superar la resistencia a hacerlo, mencionando que la madre también ha preguntado por el tema y el hijo no ha sabido responder. Hay cierta frustración por la falta de acción y respuesta"}, {"t": "Néstor Recibe Llamada Urgente De Su Madre", "d": "2025-08-23", "c": "Familia", "s": "Se informa a Néstor que su madre lo está llamando y que debe contestar de inmediato. El tono es urgente y requiere acción inmediata por parte de Néstor."}, {"t": "Familia Se Reúne Para Comer En Día Caluroso", "d": "2025-08-16", "c": "Familia", "s": "La conversación gira en torno a una comida de empresa y una reunión familiar, mencionando la presencia de patrocinadores y anécdotas pasadas. Se destaca el intenso calor de 43,5 grados y la preparación de comida enviada por la madre. Se organizan compras de bebidas y chucherías para compartir, consi"}, {"t": "Familia Confirma Asistencia a Evento Romi", "d": "2025-07-16", "c": "Familia", "s": "La conversación trata sobre confirmar si la hermana recibió el mensaje sobre el evento de Romi. Se sugiere verificar la confirmación con la madre, ya que el evento es pronto. Hay urgencia en asegurar la asistencia, dependiendo de la respuesta de la madre."}, {"t": "Configuran App Médica Y Gestionan Roaming", "d": "2025-07-15", "c": "Familia", "s": "Se discute la instalación de una aplicación médica en el móvil para acceso a consultas online y emergencias, asegurando que tres personas la tengan instalada como medida de seguridad. También se mencionan detalles sobre la desactivación del roaming en las tarjetas de datos, con instrucciones para co"}, {"t": "Planifica Visita al Cine y a su Madre", "d": "2025-07-11", "c": "Personal", "s": "El hablante expresa su deseo de ir al cine el fin de semana para ver la nueva película de Superman, que ha recibido buenas críticas. Además, menciona la intención de visitar a su madre si el tiempo lo permite."}, {"t": "Planificación y compromisos familiares", "d": "2025-04-15", "c": "Crianza", "s": "En la conversación, se discutieron varios temas, incluyendo la preparación para un partido, la vacunación del hijo del hablante, y la compra de un regalo para la madre. También se mencionaron consejos sobre cómo jugar al tenis y se compartieron ideas sobre la creación de contenido."}, {"t": "Conversación personal y confusa", "d": "2025-04-10", "c": "Otros", "s": "La conversación parece ser una discusión personal y confusa entre dos personas. Hablan sobre varios temas de manera desorganizada, mencionando familiares como una madre y una suegra. También se refieren a objetos como un coche y una tarjeta, pero no hay un contexto claro. La conversación incluye var"}, {"t": "Compra de regalo y planificación de cumpleaños", "d": "2025-03-27", "c": "Familia", "s": "Los interlocutores discuten sobre la compra de un regalo para un cumpleaños que se celebrará el miércoles de la próxima semana. Hablan sobre la disponibilidad de tallas de ropa y planean visitar tiendas deportivas para encontrar el regalo. También tienen dudas sobre el tipo de prenda que deberían co"}, {"t": "Gestión de envíos y nombres en paquetes", "d": "2025-03-27", "c": "Familia", "s": "Dos personas están discutiendo sobre la gestión de un paquete enviado a la hija de una de ellas. Hay confusión sobre a quién está dirigido el paquete, si al nombre de la hija o al de la madre. La conversación se centra en cómo asegurar que el nombre correcto esté en la dirección del paquete para evi"}, {"t": "Planificación del regalo de cumpleaños", "d": "2025-03-27", "c": "Familia", "s": "La conversación trata sobre la planificación de un regalo de cumpleaños para la madre de los participantes. Se discute la compra de un chándal como regalo, considerando opciones de precio y disponibilidad. También se menciona la necesidad de organizarse mejor para evitar imprevistos y la importancia"}, {"t": "Diálogo sobre una situación emocional", "d": "2025-03-02", "c": "Ocio", "s": "La conversación gira en torno a un relato sobre dos hermanos, uno de los cuales parece haber perdido la cordura, similar a su madre. Se describe una escena donde uno de los hermanos está atrapado en una situación de peligro y el otro hermano intenta rescatarlo. Hay una sensación de desesperación y c"}, {"t": "Investigación sobre un asesino", "d": "2025-02-14", "c": "Legal", "s": "La conversación gira en torno a una investigación policial en la que se sigue a una persona que es considerada la 'topo' dentro de la policía. Se están tomando medidas para seguir a esta persona ya que se cree que puede llevar al asesino. Además, se comenta sobre una situación personal de uno de los"}, {"t": "Organización de tareas y seguimiento de salud familiar", "d": "2025-01-30", "c": "Familia", "s": "La conversación aborda la preocupación por la salud de la madre de uno de los hablantes, quien requiere oxígeno constante, lo que genera estrés en el ámbito familiar. También se discute sobre la gestión de una lista de personas involucradas en un proyecto, específicamente sobre cuándo informar a los"}, {"t": "Creación de Catálogos y Preparación para el Día de los Enamorados", "d": "2025-01-27", "c": "Negocios", "s": "Los participantes discuten la creación de catálogos utilizando imágenes y textos generados por ChatGPT. Se mencionan pasos para buscar productos y crear anuncios. Además, se habla sobre la importancia de planificar con tiempo para eventos especiales como el Día de los Enamorados, sugiriendo buscar i"}, {"t": "Coordinación de citas y tareas pendientes", "d": "2025-01-27", "c": "Personal", "s": "Dos personas discuten sobre la coordinación de sus agendas para reunirse y realizar tareas. Se menciona la dificultad de encontrar un día adecuado debido a compromisos personales y familiares. Se acuerda posponer la reunión para la próxima semana, ya que uno de los interlocutores tiene un compromiso"}]}, {"name": "Daniela", "kind": "nombre", "n": 11, "first": "2025-02-21", "last": "2026-08-03", "days": 49, "cats": [["Familia", 2], ["Música", 2], ["Salud", 2], ["Viajes", 1], ["Negocios", 1], ["Personal", 1], ["Social", 1], ["Ocio", 1]], "monthly": [0, 1, 1, 0, 0, 0, 6, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0], "co": [["David", 3], ["Noah", 3], ["Padre / papá", 1], ["Hijas / hija", 1], ["Gabriel", 1]], "recent": 1, "prev": 1, "mems": [{"t": "Daniela Resuelve Embarque y Equipaje", "d": "2026-08-03", "c": "Viajes", "s": "La conversación, en español, gira en torno a un proceso de viaje y embarque en el que se comenta la gestión de otra maleta, el acceso por una puerta cerrada y la necesidad de revisar documentación y requisitos. Se menciona el DNI, la falta de requisitos como libro de familia o autorización, y la imp"}, {"t": "Consejo De Empresa Revisa Informe De Sostenibilidad", "d": "2025-11-26", "c": "Negocios", "s": "Reunión entre la dirección (incluyendo Jochen, Sven y Daniela) y el comité de empresa/Works Council para explicar el nuevo marco regulatorio de sostenibilidad de la UE (CSRD y ESRS) y cómo lo aplicará la empresa GFT. Se detalla que el antiguo informe no financiero ahora se denomina \"sustainability s"}, {"t": "Grupo Comparte Experiencia de Excursión Inesperada", "d": "2025-08-13", "c": "Familia", "s": "Los participantes relatan una excursión desafiante, comentando sobre la dificultad del terreno, la imprevisibilidad de la ruta y el comportamiento de los miembros del grupo, especialmente Daniela, quien sorprendentemente no se quejó a pesar del cansancio. Se mencionan anécdotas sobre ramas, hojas y "}, {"t": "Conversación Sobre Ropa y Calor en el Coche", "d": "2025-07-16", "c": "Personal", "s": "Los participantes conversan sobre la falta de camisas de lino y la alta temperatura dentro del coche, que alcanza hasta 41 grados. Se mencionan experiencias recientes conduciendo y recogiendo a una persona llamada Daniela. Hay un ambiente distendido y humorístico sobre bailar dentro del coche por el"}, {"t": "Debaten Sobre Gafas y Manipulación Política", "d": "2025-07-14", "c": "Social", "s": "La conversación aborda la facilidad con la que la gente, especialmente personas mayores, puede creer información falsa, destacando el impacto potencial en temas políticos. También discuten sobre la calidad de unos cristales para gafas, su graduación y la posibilidad de ajustarlos en una óptica. Hay "}, {"t": "Solicitan Canción Sobre Viaje a Marrakech", "d": "2025-07-12", "c": "Ocio", "s": "Se solicita la creación de una canción que relate la experiencia de David, Noah y Daniela durante su viaje por Marrakech. No se discuten otros temas ni detalles adicionales."}, {"t": "Componen Canción Sobre Viaje A Marrakech", "d": "2025-07-12", "c": "Música", "s": "Se propone crear una canción sobre David, Noah y Daniela para su viaje a Marrakech. Se menciona entusiastamente la posibilidad de que otra persona también se una al viaje."}, {"t": "Solicitan Canción Sobre Viaje a Marrakech", "d": "2025-07-12", "c": "Música", "s": "Un participante solicita la creación de una canción que narre la experiencia de David, Noah y Daniela viajando juntos por Marrakech. No se desarrolla la canción ni se discuten otros temas adicionales."}, {"t": "Llevar a Daniela al Hospital el Lunes", "d": "2025-07-11", "c": "Salud", "s": "Se menciona la necesidad de llevar a Daniela al hospital el lunes próximo para una revisión y análisis de sangre. Además, los participantes discuten cómo averiguar la capital de Francia, mostrando curiosidad y la posibilidad de buscar la información en internet."}, {"t": "Planeación de Fin de Semana Familiar", "d": "2025-03-18", "c": "Familia", "s": "Los hablantes discuten planes para el fin de semana, considerando la disponibilidad de los hijos y el tiempo libre. Se menciona que la hija Daniela no estará presente, lo que da la oportunidad de pasar tiempo con otra hija, Gabriel. También se habla sobre la posibilidad de comer con el padre durante"}, {"t": "Salud y cuidado de Daniela", "d": "2025-02-21", "c": "Salud", "s": "La conversación se centra en la salud de Daniela, quien está enferma con fiebre de 39 grados y dolor corporal, posiblemente debido a un virus. Se discute la necesidad de una operación para resolver un problema de crecimiento, y se menciona que Daniela debe descansar y estudiar en casa durante el fin"}]}, {"name": "Hermana", "kind": "rol", "n": 10, "first": "2025-01-26", "last": "2026-06-11", "days": 102, "cats": [["Familia", 8], ["Salud", 2]], "monthly": [1, 0, 2, 0, 0, 0, 6, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0], "co": [["Madre / mamá", 1]], "recent": 1, "prev": 0, "mems": [{"t": "Planifican Compras Y Un Café", "d": "2026-06-11", "c": "Familia", "s": "La conversación gira en torno a terminar los exámenes y gestionar unas compras en Madrid, España. Se menciona recoger unas Adidas rosas para la hermana y dejar 20 € para que se compre un pantalón, camiseta u otra prenda de verano. Antes de volver, proponen parar a tomar algo y pedir un café."}, {"t": "Solicitan Entrega De Cargador Electrónico", "d": "2025-07-20", "c": "Familia", "s": "Speaker 0 pide a Speaker 1 que le diga a su hermana que entregue el cargador. Speaker 1 responde que ese cargador está siendo usado actualmente para cargar un dispositivo."}, {"t": "Familia Confirma Asistencia a Evento Romi", "d": "2025-07-16", "c": "Familia", "s": "La conversación trata sobre confirmar si la hermana recibió el mensaje sobre el evento de Romi. Se sugiere verificar la confirmación con la madre, ya que el evento es pronto. Hay urgencia en asegurar la asistencia, dependiendo de la respuesta de la madre."}, {"t": "Familia Decide Ir a Desayunar al Bar", "d": "2025-07-15", "c": "Familia", "s": "En la conversación, dos personas discuten sobre si la hermana de uno de ellos está despierta y deciden ir a desayunar al bar si ella se levanta pronto."}, {"t": "Configuran App De Seguro Médico Y Roaming", "d": "2025-07-15", "c": "Salud", "s": "Se conversa sobre instalar la aplicación de seguro médico Eimondo para facilitar el acceso a consultas y emergencias médicas 24 horas. Se menciona la necesidad de ingresar la clave personal y posiblemente instalarla también para la hermana. Se discute sobre el roaming, señalando que no se podrán hac"}, {"t": "Familia Organiza Salida y Charla Sobre Salud", "d": "2025-07-14", "c": "Familia", "s": "La conversación gira en torno a planes familiares para visitar parques de atracciones y organizar actividades con niños, incluyendo el uso de descuentos. Se menciona la preocupación por la salud de una hermana que está en Punta Cana y tiene arena en el riñón. Además, se discuten arreglos para elegir"}, {"t": "Familia Prepara Salida y Organiza Llaves", "d": "2025-07-14", "c": "Familia", "s": "La conversación muestra a una familia organizándose para salir. Se discute sobre la batería baja de un dispositivo, la necesidad de sacar dinero, y la importancia de tener preparadas las llaves de casa. Se confirma que uno de los miembros está encargado de la batería externa y de las llaves. Además,"}, {"t": "Dolores Musculares y Problemas de Matemáticas", "d": "2025-03-13", "c": "Familia", "s": "La conversación trata sobre los dolores musculares que siente el hablante 1 después de ir a la piscina, lo que se interpreta como agujetas y no como contracturas. Además, se menciona una prueba de matemáticas y el intento de explicar un sistema de ecuaciones a su hermana."}, {"t": "Dieta y elección de alimentos saludables", "d": "2025-03-12", "c": "Salud", "s": "La conversación gira en torno a las elecciones alimenticias saludables frente a las no saludables. Un hablante menciona que prefiere proporcionar alimentos saludables como sopas, carnes y vegetales en lugar de comida rápida como hamburguesas y pizza. Se discute la importancia de una dieta equilibrad"}, {"t": "Planificación de Alojamiento para Hermana", "d": "2025-01-26", "c": "Familia", "s": "Dos personas discuten sobre las opciones de alojamiento para la hermana de uno de ellos. Consideran la posibilidad de alquilar una habitación compartida temporalmente hasta que ella pueda encontrar un trabajo y estabilizarse económicamente. Evalúan los costos y la necesidad de planificar cuidadosame"}]}, {"name": "Padre / papá", "kind": "rol", "n": 9, "first": "2025-01-27", "last": "2026-08-03", "days": 49, "cats": [["Viajes", 2], ["Familia", 2], ["Emprendimiento", 1], ["Social", 1], ["Política", 1], ["Trabajo", 1], ["Negocios", 1]], "monthly": [1, 2, 3, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0], "co": [["Madre / mamá", 3], ["Hijo", 1], ["César", 1], ["Daniela", 1], ["Hijas / hija", 1], ["Gabriel", 1], ["Hermano", 1]], "recent": 1, "prev": 1, "mems": [{"t": "Familia Coordina Vuelo Y Trámites", "d": "2026-08-03", "c": "Viajes", "s": "La conversación gira en torno a un viaje con tensión por controles de documentación, policía y acceso en el aeropuerto. Se comenta que los papeles parecen estar mal o incompletos, especialmente sobre quién figura como padre y madre en el documento, y que podrían tener que pasar por policía nacional "}, {"t": "Padre Insiste En Rutina De Higiene", "d": "2025-10-14", "c": "Familia", "s": "Una conversación entre padre e hijo sobre la necesidad de ducharse. El padre insiste en que el hijo debe ducharse y superar la resistencia a hacerlo, mencionando que la madre también ha preguntado por el tema y el hijo no ha sabido responder. Hay cierta frustración por la falta de acción y respuesta"}, {"t": "Organización de Viaje y Galletas", "d": "2025-04-16", "c": "Viajes", "s": "En esta conversación, los hablantes discuten sobre un viaje y cómo se organizarán para ello. También mencionan la preparación de galletas y la necesidad de preguntar cómo las hicieron. Se hace referencia a la Semana Santa y se mencionan algunos detalles logísticos, como quién se queda y quién tiene "}, {"t": "Desafíos del Emprendimiento y la Paternidad", "d": "2025-03-29", "c": "Emprendimiento", "s": "La conversación aborda varios temas, desde los desafíos de emprender con un nuevo producto relacionado con el pádel, hasta las experiencias de la paternidad reciente. Se discuten las dificultades de obtener respuestas de empresas para innovaciones, el proceso de presentar un producto a marcas conoci"}, {"t": "Planes sociales y bebidas", "d": "2025-03-19", "c": "Social", "s": "La conversación gira en torno a planes para el Día del Padre y las preferencias de bebidas en un café. Se menciona la intención de ver a César y a Vicky, y se discute sobre el olor a humo y la elección de bebidas como frappuccinos de matcha y vainilla. También se menciona un examen de matemáticas."}, {"t": "Planeación de Fin de Semana Familiar", "d": "2025-03-18", "c": "Familia", "s": "Los hablantes discuten planes para el fin de semana, considerando la disponibilidad de los hijos y el tiempo libre. Se menciona que la hija Daniela no estará presente, lo que da la oportunidad de pasar tiempo con otra hija, Gabriel. También se habla sobre la posibilidad de comer con el padre durante"}, {"t": "Situación en Ucrania y desafíos personales", "d": "2025-02-22", "c": "Política", "s": "La conversación gira en torno a la situación personal de los interlocutores y la situación política y económica en Ucrania. Se menciona el cuidado de un padre enfermo, problemas de seguridad y economía en Ucrania, y la corrupción política que afecta a la población. También se discute sobre la econom"}, {"t": "Comentarios sobre una reunión de innovación", "d": "2025-02-03", "c": "Trabajo", "s": "La conversación gira en torno a una reunión en la que se discutió sobre innovación. Uno de los participantes recibió elogios por el título 'Revolución al padre' y por la calidad de la presentación, que fue descrita como algo nunca antes visto. Se menciona que hay un compromiso para ser los segundos "}, {"t": "Creación de Catálogos y Preparación para el Día de los Enamorados", "d": "2025-01-27", "c": "Negocios", "s": "Los participantes discuten la creación de catálogos utilizando imágenes y textos generados por ChatGPT. Se mencionan pasos para buscar productos y crear anuncios. Además, se habla sobre la importancia de planificar con tiempo para eventos especiales como el Día de los Enamorados, sugiriendo buscar i"}]}, {"name": "Hijas / hija", "kind": "rol", "n": 7, "first": "2025-03-18", "last": "2025-10-14", "days": 342, "cats": [["Familia", 5], ["Viajes", 1], ["Tecnología", 1]], "monthly": [0, 0, 2, 0, 0, 0, 3, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], "co": [["Amigos / amigas", 1], ["Madre / mamá", 1], ["Daniela", 1], ["Padre / papá", 1], ["Gabriel", 1]], "recent": 0, "prev": 1, "mems": [{"t": "Familia Aborda Preocupación Por Revisión Médica", "d": "2025-10-14", "c": "Familia", "s": "La conversación muestra a una familia discutiendo la preocupación por el estado de salud de una hija antes de una cita médica. Se anima a la hija a realizar ejercicios y a prepararse mentalmente para la visita al médico, mientras se expresa ansiedad y cuidado parental. Se enfatiza la importancia de "}, {"t": "Familia Organiza Cena Y Visita De Amiga", "d": "2025-08-16", "c": "Familia", "s": "Conversación sobre las opciones para que una amiga de la hija venga a casa. Se discuten alternativas de comida (McDonald's, Burger King, tacos en casa) y la posibilidad de que la invitada pase la noche. Se mencionan diferencias entre invitar a chicos o chicas y la logística de recoger a más personas"}, {"t": "Familia Organiza Salida Para Comer Juntos", "d": "2025-07-20", "c": "Familia", "s": "La conversación muestra a una familia preparando a los niños para salir a comer cerca de donde se encuentran. Se menciona la importancia de protegerse del sol, buscar un lugar recomendado para comer y asegurarse de que todos los niños estén listos y presentes antes de salir. Hay un momento de confus"}, {"t": "Planifica Vacaciones a Marrakech con Hijas", "d": "2025-07-13", "c": "Viajes", "s": "El hablante expresa estar muy cansado y estresado, mencionando la necesidad de una siesta y de tomar vacaciones. Informa que comenzará sus vacaciones el viernes, durante una semana, y viajará a Marrakech acompañado de sus hijas."}, {"t": "Usuario Realiza Prueba de Integración de Audio", "d": "2025-07-11", "c": "Tecnología", "s": "El usuario lleva a cabo una prueba de integración, solicitando confirmación de que el sistema está escuchando y funcionando correctamente. Comparte detalles personales, como su experiencia como mago de más de 25 años y que tiene dos hijas. Además, menciona que pronto se irá de vacaciones, pero el en"}, {"t": "Gestión de envíos y nombres en paquetes", "d": "2025-03-27", "c": "Familia", "s": "Dos personas están discutiendo sobre la gestión de un paquete enviado a la hija de una de ellas. Hay confusión sobre a quién está dirigido el paquete, si al nombre de la hija o al de la madre. La conversación se centra en cómo asegurar que el nombre correcto esté en la dirección del paquete para evi"}, {"t": "Planeación de Fin de Semana Familiar", "d": "2025-03-18", "c": "Familia", "s": "Los hablantes discuten planes para el fin de semana, considerando la disponibilidad de los hijos y el tiempo libre. Se menciona que la hija Daniela no estará presente, lo que da la oportunidad de pasar tiempo con otra hija, Gabriel. También se habla sobre la posibilidad de comer con el padre durante"}]}, {"name": "Gema", "kind": "nombre", "n": 6, "first": "2026-06-13", "last": "2026-06-17", "days": 96, "cats": [["Tecnología", 2], ["Otros", 2], ["Deporte", 2]], "monthly": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 6, 0, 0, 0], "co": [], "recent": 6, "prev": 0, "mems": [{"t": "Gema Busca Noticias De IA", "d": "2026-06-17", "c": "Tecnología", "s": "Gema pide buscar la última noticia sobre IA, en particular información relacionada con el último modelo de Anthropic."}, {"t": "Gema Envía Partidos Del Mundial", "d": "2026-06-17", "c": "Otros", "s": "Una persona le pide a Gema que le envíe los partidos de fútbol del mundial. Es una solicitud breve y directa, sin más detalles ni contexto adicional."}, {"t": "Consulta Sobre La Última Noticia De Anthropic", "d": "2026-06-17", "c": "Tecnología", "s": "La conversación es breve y consiste en una pregunta dirigida a Gema para conocer la última noticia sobre Anthropic y su modelo. No se aporta más contexto, detalles técnicos ni respuesta en el transcript."}, {"t": "Gema Envía Partidos Del Mundial", "d": "2026-06-17", "c": "Deporte", "s": "La conversación es una breve solicitud en la que una persona le pide a Gema que le envíe los partidos de la selección española del Mundial. No se detallan fechas ni horarios concretos, así que no se extraen eventos de calendario."}, {"t": "Gema Consulta Hora Y Partidos", "d": "2026-06-17", "c": "Otros", "s": "Gema pregunta qué hora es en Stuttgart y qué partidos del mundial se juegan. Es una consulta breve de información práctica, sin acuerdos, tareas ni eventos calendarizables."}, {"t": "Gema Solicita Favoritos Del Mundial 2026", "d": "2026-06-13", "c": "Deporte", "s": "Speaker 0 le pide a Gema que le envíe los tres equipos favoritos para el Mundial de Fútbol 2026. No se discuten detalles adicionales ni se mencionan eventos o compromisos calendarizables."}]}, {"name": "Néstor", "kind": "nombre", "n": 6, "first": "2025-03-07", "last": "2026-05-24", "days": 120, "cats": [["Familia", 2], ["Real", 1], ["Social", 1], ["Personal", 1], ["Educación", 1]], "monthly": [0, 0, 2, 0, 2, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0], "co": [["Madre / mamá", 1], ["Amigos / amigas", 1]], "recent": 1, "prev": 0, "mems": [{"t": "Conversación Sobre La Tortilla Y La Barbacoa", "d": "2026-05-24", "c": "Real", "s": "Se comenta de forma coloquial que la barbacoa se ha dejado en la puerta y que alguien, Néstor, debía haber preguntado por ello. La conversación gira sobre una tortilla que lleva tres días hecha y sobre qué hacer con ella: si tirarla o haberla dejado donde estaba. También se insiste en la idea de apr"}, {"t": "Néstor Recibe Llamada Urgente De Su Madre", "d": "2025-08-23", "c": "Familia", "s": "Se informa a Néstor que su madre lo está llamando y que debe contestar de inmediato. El tono es urgente y requiere acción inmediata por parte de Néstor."}, {"t": "Videollamada y planes para el día siguiente", "d": "2025-05-10", "c": "Social", "s": "En la conversación, se menciona una videollamada y se discuten planes relacionados con la llegada de Néstor y la posibilidad de ver un partido de fútbol entre Barcelona y Real Madrid al día siguiente."}, {"t": "Intercambio Escolar y Planes Familiares", "d": "2025-05-10", "c": "Familia", "s": "En la conversación se discute sobre el intercambio escolar con un estudiante alemán y los planes familiares para el día. Se menciona que Néstor está trabajando y que la niña será recogida después de comer. También se habla sobre la participación en un grupo de actividades deportivas y la dificultad "}, {"t": "Asuntos Personales y Académicos", "d": "2025-03-20", "c": "Personal", "s": "La conversación trata sobre varios temas personales y académicos. Se discute la postura de una persona que necesita fisioterapia y rehabilitación para corregir su postura. También se menciona la situación académica de Néstor, quien necesita mejorar sus notas y estudiar más. Además, se habla de propi"}, {"t": "Consejos para mejorar el estudio de Néstor", "d": "2025-03-07", "c": "Educación", "s": "La conversación se centra en la necesidad de que Néstor mejore sus hábitos de estudio. Se enfatiza la importancia de organizar el tiempo y dedicar al menos una hora diaria al estudio, incluso durante el fin de semana y días festivos. Se menciona la falta de responsabilidad y el riesgo de repetir cur"}]}, {"name": "Dani", "kind": "nombre", "n": 6, "first": "2025-03-27", "last": "2025-08-16", "days": 401, "cats": [["Personal", 2], ["Familia", 1], ["Música", 1], ["Ocio", 1], ["Deporte", 1]], "monthly": [0, 0, 1, 1, 2, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], "co": [["Noah", 1]], "recent": 0, "prev": 0, "mems": [{"t": "Guardado De Progreso En Videojuego Familiar", "d": "2025-08-16", "c": "Familia", "s": "Los participantes hablan sobre cómo guardar el progreso en un videojuego, discutiendo el uso de puntos de control y confirmando que el estado actual ha sido guardado. También se menciona una referencia a un borde de comida de Dani con jalapeño y queso. La conversación es casual y práctica, centrada "}, {"t": "Pana Debe Limpiar Según Conversación", "d": "2025-07-14", "c": "Personal", "s": "En la conversación, se menciona que Pana tiene la responsabilidad de limpiar, y se hace un comentario a Dani sobre intentar algo que le gustaba. No se discuten detalles adicionales ni se establecen compromisos concretos más allá de la limpieza."}, {"t": "Música y Éxitos", "d": "2025-05-10", "c": "Música", "s": "En esta conversación, se discute sobre la música y los éxitos actuales en España, mencionando particularmente la canción 'Ordinary' de Alex Warren que lidera la lista de éxitos. También se anticipan nuevas canciones que se escucharán, incluyendo una de Dani Martín. Se destaca la importancia de las c"}, {"t": "Juego de Mesa y Personajes", "d": "2025-05-02", "c": "Ocio", "s": "En esta conversación, Dani y Noah discuten sobre un juego de mesa y los personajes necesarios para jugar. Hablan sobre las reglas, los personajes que tienen y los que les faltan para poder avanzar en el juego. También mencionan la narrativa y la importancia de ciertos héroes para poder jugar correct"}, {"t": "Preparación de Comida", "d": "2025-04-21", "c": "Personal", "s": "La conversación se centra en la preparación de un platillo utilizando una sartén o freidora de aire. Se discuten detalles sobre el tiempo de cocción, la temperatura y la cantidad de porciones para Dani y el hablante. Se menciona que se deben freír las porciones durante cinco a siete minutos, dependi"}, {"t": "Análisis de partidos de fútbol y actualidad deportiva", "d": "2025-03-27", "c": "Deporte", "s": "La conversación gira en torno a la actualidad deportiva, enfocándose principalmente en el fútbol. Se discuten temas como la alineación del Barcelona y Osasuna, el papel de jugadores como Dani Olmo y Ferran Torres, y la situación de jugadores que han viajado largas distancias para participar en parti"}]}, {"name": "Cristina", "kind": "nombre", "n": 5, "first": "2025-01-23", "last": "2025-03-20", "days": 550, "cats": [["Trabajo", 4], ["Personal", 1]], "monthly": [1, 1, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], "co": [], "recent": 0, "prev": 0, "mems": [{"t": "Conflictos laborales y evaluación de desempeño", "d": "2025-03-20", "c": "Trabajo", "s": "La conversación gira en torno a las experiencias laborales de Cristina en un entorno de trabajo desafiante. Ella describe situaciones en las que siente que su trabajo y profesionalismo han sido cuestionados por sus superiores y colegas, a pesar de haber recibido reconocimientos previos por su desemp"}, {"t": "Preparación para reunión de acoso laboral", "d": "2025-03-19", "c": "Trabajo", "s": "Cristina se prepara para una reunión con el comité sobre un caso de acoso laboral. Está buscando un acompañante, ya que Sergio no puede asistir. Habla con otra persona que la aconseja sobre cómo abordar la reunión, asegurándole que la empresa no tomará represalias en su contra. También le sugieren u"}, {"t": "Conflicto Laboral y Posible Acoso", "d": "2025-03-05", "c": "Trabajo", "s": "Cristina está lidiando con un conflicto laboral donde su superior le ha acusado injustamente de contactar a un cliente para pedir explicaciones, lo cual ella niega. Se discute la posibilidad de que Cristina esté sufriendo acoso laboral y se analizan diversas opciones para manejar la situación, inclu"}, {"t": "Planificación de actividades y ayuda con anuncios", "d": "2025-02-01", "c": "Personal", "s": "La conversación gira en torno a la planificación de actividades para el día siguiente y la asistencia en la creación de anuncios. Se menciona un lugar llamado 'Moraleja' donde uno de los participantes debe ir a jugar al día siguiente. También se discuten ideas para preparar comida, como tortilla o p"}, {"t": "Inscripción en Lista de Reserva de Empresa", "d": "2025-01-23", "c": "Trabajo", "s": "La conversación trata sobre la inscripción en una lista de reserva de una empresa debido a cambios en el personal, con gente que se va y otras que llegan. Se menciona la posibilidad de entrar directamente y luego decidir si quedarse o no. Actualmente, están en la segunda o tercera posición de la lis"}]}, {"name": "Noah", "kind": "nombre", "n": 5, "first": "2025-03-01", "last": "2025-07-12", "days": 436, "cats": [["Ocio", 2], ["Música", 2], ["Tecnología", 1]], "monthly": [0, 0, 1, 0, 1, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], "co": [["David", 3], ["Daniela", 3], ["Dani", 1]], "recent": 0, "prev": 0, "mems": [{"t": "Solicitan Canción Sobre Viaje a Marrakech", "d": "2025-07-12", "c": "Ocio", "s": "Se solicita la creación de una canción que relate la experiencia de David, Noah y Daniela durante su viaje por Marrakech. No se discuten otros temas ni detalles adicionales."}, {"t": "Componen Canción Sobre Viaje A Marrakech", "d": "2025-07-12", "c": "Música", "s": "Se propone crear una canción sobre David, Noah y Daniela para su viaje a Marrakech. Se menciona entusiastamente la posibilidad de que otra persona también se una al viaje."}, {"t": "Solicitan Canción Sobre Viaje a Marrakech", "d": "2025-07-12", "c": "Música", "s": "Un participante solicita la creación de una canción que narre la experiencia de David, Noah y Daniela viajando juntos por Marrakech. No se desarrolla la canción ni se discuten otros temas adicionales."}, {"t": "Juego de Mesa y Personajes", "d": "2025-05-02", "c": "Ocio", "s": "En esta conversación, Dani y Noah discuten sobre un juego de mesa y los personajes necesarios para jugar. Hablan sobre las reglas, los personajes que tienen y los que les faltan para poder avanzar en el juego. También mencionan la narrativa y la importancia de ciertos héroes para poder jugar correct"}, {"t": "Interacción con Asistentes Virtuales", "d": "2025-03-01", "c": "Tecnología", "s": "El usuario intenta enviar un correo a Luzmila pero cancela la acción. Luego busca una canción de Shakira y sube el volumen al 75%. Intenta enviar un mensaje a Noah a través de WhatsApp, pero enfrenta dificultades técnicas con la aplicación. Cambia de tarea varias veces pidiendo abrir YouTube y TikTo"}]}, {"name": "Hijo", "kind": "rol", "n": 4, "first": "2025-04-15", "last": "2025-10-14", "days": 342, "cats": [["Familia", 2], ["Política", 1], ["Crianza", 1]], "monthly": [0, 0, 0, 2, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], "co": [["Madre / mamá", 2], ["Padre / papá", 1]], "recent": 0, "prev": 1, "mems": [{"t": "Padre Insiste En Rutina De Higiene", "d": "2025-10-14", "c": "Familia", "s": "Una conversación entre padre e hijo sobre la necesidad de ducharse. El padre insiste en que el hijo debe ducharse y superar la resistencia a hacerlo, mencionando que la madre también ha preguntado por el tema y el hijo no ha sabido responder. Hay cierta frustración por la falta de acción y respuesta"}, {"t": "Familia Restaura Moto Antigua en Casa Sueca", "d": "2025-07-12", "c": "Familia", "s": "La familia llega a una casa en Suecia, donde encuentran una moto antigua en mal estado que llevaba veinte años sin usarse. Utilizando software (CHFPT), logran restaurarla y el hijo disfruta usando la moto. El ambiente es familiar y de vacaciones, destacando la satisfacción del logro. Además, se soli"}, {"t": "Actualizaciones sobre Trump y Elon Musk", "d": "2025-04-23", "c": "Política", "s": "En la conversación, se discute la situación actual entre Elon Musk y Donald Trump, mencionando cómo Musk ha perdido parte de su empresa debido a su relación con Trump. Se hace referencia a un incidente con el hijo de Trump que puede haber influido en su relación. Además, se habla sobre el uso de int"}, {"t": "Planificación y compromisos familiares", "d": "2025-04-15", "c": "Crianza", "s": "En la conversación, se discutieron varios temas, incluyendo la preparación para un partido, la vacunación del hijo del hablante, y la compra de un regalo para la madre. También se mencionaron consejos sobre cómo jugar al tenis y se compartieron ideas sobre la creación de contenido."}]}, {"name": "César", "kind": "nombre", "n": 3, "first": "2025-02-23", "last": "2026-06-11", "days": 102, "cats": [["Viajes", 1], ["Social", 1], ["Personal", 1]], "monthly": [0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0], "co": [["Padre / papá", 1]], "recent": 1, "prev": 0, "mems": [{"t": "Conversación Caótica Sobre Viajes y Precios", "d": "2026-06-11", "c": "Viajes", "s": "La conversación gira de forma desordenada alrededor de varios temas prácticos y personales: se mencionan precios en euros, un móvil y una llamada de César, la posible organización de un viaje a Bilbao con ideas de hotel, comida y cena, y también un plan para Punta Cana con la idea de estar atentos a"}, {"t": "Planes sociales y bebidas", "d": "2025-03-19", "c": "Social", "s": "La conversación gira en torno a planes para el Día del Padre y las preferencias de bebidas en un café. Se menciona la intención de ver a César y a Vicky, y se discute sobre el olor a humo y la elección de bebidas como frappuccinos de matcha y vainilla. También se menciona un examen de matemáticas."}, {"t": "Compras de ropa y calzado", "d": "2025-02-23", "c": "Personal", "s": "La conversación se centra en la compra de ropa y calzado, destacando la originalidad y precios de los artículos. Se mencionan descuentos y la calidad de las deportivas, así como la existencia de baños en tiendas y cafeterías. También se expresa interés en ver artículos de la marca 'César'."}]}, {"name": "Luda", "kind": "nombre", "n": 3, "first": "2025-01-25", "last": "2025-08-23", "days": 394, "cats": [["Social", 1], ["Ocio", 1], ["Personal", 1]], "monthly": [1, 0, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], "co": [], "recent": 0, "prev": 0, "mems": [{"t": "Planifican Salida En Coche A Las Cinco", "d": "2025-08-23", "c": "Social", "s": "Los participantes discuten coordinar una salida en coche con Luda y otros, mencionando que saldrán alrededor de las cinco de la tarde. Hay una consideración sobre no llegar demasiado pronto, ya que antes de las seis no pueden presentarse en el destino."}, {"t": "Cumpleaños y Contraseñas", "d": "2025-05-05", "c": "Ocio", "s": "En la conversación se discute sobre la jubilación de una directora de televisión y su cumpleaños, que es el 6 de octubre. También se menciona la dificultad de manejar múltiples contraseñas, haciendo hincapié en la frustración que esto causa a Luda, quien constantemente tiene que cambiarlas y no pued"}, {"t": "Preparativos para la cena", "d": "2025-01-25", "c": "Personal", "s": "Los interlocutores discuten sobre la preparación de la cena, mencionando la disposición de los imanes, correas y espacio en el área. Hay una invitación a cenar y un comentario sobre el deseo de lanzarse al espacio libre. Además, se menciona que la limpieza de un lugar, llamado Luda, está pendiente."}]}, {"name": "Alfonso", "kind": "nombre", "n": 3, "first": "2025-01-30", "last": "2025-05-20", "days": 489, "cats": [["Trabajo", 3]], "monthly": [1, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], "co": [], "recent": 0, "prev": 0, "mems": [{"t": "Despedidos y Cursos de Formación", "d": "2025-05-20", "c": "Trabajo", "s": "En la conversación se discute la situación laboral de varias personas que han sido despedidas y la gestión de cursos de formación. Uno de los hablantes menciona que Alfonso ha estado afectado por la reciente noticia de un despido en Madrid, lo que ha generado incertidumbre en el equipo. Se aborda la"}, {"t": "Preparación para la reunión del martes", "d": "2025-02-28", "c": "Trabajo", "s": "La conversación gira en torno a la preparación de una reunión prevista para el martes. Los participantes mencionan que se debe preparar bien lo que van a decir en la reunión y que Alfonso y Zaragoza son personas clave en este contexto. También se menciona que Héctor Guillén necesita ponerse en conta"}, {"t": "Salida de personal en la sede de Madrid", "d": "2025-01-30", "c": "Trabajo", "s": "En la conversación, se informa sobre la salida de dos empleados de la sede de Madrid: María Juan Contreras y Juan Mateo Redondo, debido a los resultados de una evaluación. Se menciona que Alfonso, quien usualmente proporciona más detalles, no estaba presente. Además, se comenta que se enviará un cor"}]}, {"name": "Hermano", "kind": "rol", "n": 3, "first": "2025-02-22", "last": "2025-03-05", "days": 565, "cats": [["Otros", 1], ["Ocio", 1], ["Política", 1]], "monthly": [0, 1, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], "co": [["Madre / mamá", 1], ["Padre / papá", 1]], "recent": 0, "prev": 0, "mems": [{"t": "Conversación Cotidiana", "d": "2025-03-05", "c": "Otros", "s": "La conversación se centra en temas triviales y cotidianos, donde se mencionan situaciones con un hermano, posibles problemas con pagos, y un comentario sobre un doctor. También hay referencias a objetos y acciones como encender algo, congeladores, cubitos, y un cuchillo. No se observa un tema centra"}, {"t": "Diálogo sobre una situación emocional", "d": "2025-03-02", "c": "Ocio", "s": "La conversación gira en torno a un relato sobre dos hermanos, uno de los cuales parece haber perdido la cordura, similar a su madre. Se describe una escena donde uno de los hermanos está atrapado en una situación de peligro y el otro hermano intenta rescatarlo. Hay una sensación de desesperación y c"}, {"t": "Situación en Ucrania y desafíos personales", "d": "2025-02-22", "c": "Política", "s": "La conversación gira en torno a la situación personal de los interlocutores y la situación política y económica en Ucrania. Se menciona el cuidado de un padre enfermo, problemas de seguridad y economía en Ucrania, y la corrupción política que afecta a la población. También se discute sobre la econom"}]}, {"name": "José", "kind": "nombre", "n": 2, "first": "2025-07-15", "last": "2026-08-19", "days": 33, "cats": [["Negocios", 1], ["Personal", 1]], "monthly": [0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0], "co": [["David", 1]], "recent": 1, "prev": 0, "mems": [{"t": "José Y David Definen Nuevas Webs", "d": "2026-08-19", "c": "Negocios", "s": "José y David analizan la renovación de varias páginas web, especialmente la del gimnasio y la de una agencia de viajes. David recomienda comenzar con una web básica pero visualmente profesional para mejorar la primera impresión, definir si habrá reservas, formularios, WhatsApp, bases de datos y mant"}, {"t": "Recordatorio Para Llamar y Visitar al Médico", "d": "2025-07-15", "c": "Personal", "s": "La conversación incluye recordatorios hablados para realizar dos tareas personales: llamar a José en dos minutos e ir al médico en cinco minutos. Además, se menciona la grabación de un material promocional. No hay detalles adicionales sobre la naturaleza de los recordatorios ni sobre el contenido de"}]}, {"name": "Susana", "kind": "nombre", "n": 2, "first": "2025-11-26", "last": "2026-02-11", "days": 222, "cats": [["Ocio", 1], ["Trabajo", 1]], "monthly": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0], "co": [], "recent": 0, "prev": 2, "mems": [{"t": "Partida De Palabras Y Misterio", "d": "2026-02-11", "c": "Ocio", "s": "Conversación informal durante un juego de palabras con roles de impostor. Los participantes intentan relacionar pistas como «misterio», «escritorio», «trabajo» y «Cluedo», mientras comentan las respuestas y se ríen de las confusiones. Al final se menciona que alguien tenía el papel de impostor y apa"}, {"t": "Café Defectuoso Y Paseo Hacia La Oficina", "d": "2025-11-26", "c": "Trabajo", "s": "Dos personas conversan mientras caminan hacia una oficina que aún están intentando localizar. Comentan que la organización del trayecto ha sido mala y que la máquina de café que usaron no funciona bien, ya que al elegir café con leche no añadió leche y el resultado sabía mal, por lo que concluyen qu"}]}, {"name": "Jesús", "kind": "nombre", "n": 2, "first": "2025-01-30", "last": "2025-04-15", "days": 524, "cats": [["Ocio", 1], ["Trabajo", 1]], "monthly": [1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], "co": [["Tamara", 1]], "recent": 0, "prev": 0, "mems": [{"t": "Planificación de Eventos y Conversaciones sobre Música", "d": "2025-04-15", "c": "Ocio", "s": "Durante la conversación, se discutió la planificación de un evento relacionado con el cumpleaños de Jesús, así como algunas reflexiones sobre cantantes argentinos conocidos. También se mencionó la situación actual de algunos artistas y su relación con las discográficas. Se planteó la necesidad de de"}, {"t": "Afiliaciones y Reestructuración de Lista en el Comité de Empresa", "d": "2025-01-30", "c": "Trabajo", "s": "La conversación trata sobre la afiliación de miembros al comité de empresa y la reestructuración de la lista de espera debido a cambios internos. Se discuten los casos de varios miembros como Parrales, Jesús y Tamara, y cómo sus decisiones afectan su posición en la lista. También se menciona la posi"}]}, {"name": "Gabriel", "kind": "nombre", "n": 2, "first": "2025-03-13", "last": "2025-03-18", "days": 552, "cats": [["Familia", 2]], "monthly": [0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], "co": [["Daniela", 1], ["Padre / papá", 1], ["Hijas / hija", 1]], "recent": 0, "prev": 0, "mems": [{"t": "Planeación de Fin de Semana Familiar", "d": "2025-03-18", "c": "Familia", "s": "Los hablantes discuten planes para el fin de semana, considerando la disponibilidad de los hijos y el tiempo libre. Se menciona que la hija Daniela no estará presente, lo que da la oportunidad de pasar tiempo con otra hija, Gabriel. También se habla sobre la posibilidad de comer con el padre durante"}, {"t": "Discussing Theme Parks and Family Plans", "d": "2025-03-13", "c": "Familia", "s": "The conversation involves a discussion about theme parks, particularly the suitability of certain parks for young children and the comparison of parks in Europe. There is also a mention of family dynamics, travel plans to see a friend named Gabriel, and a humorous exchange about a child's behavior a"}]}, {"name": "Daniel", "kind": "nombre", "n": 2, "first": "2025-01-27", "last": "2025-02-03", "days": 595, "cats": [["Trabajo", 1], ["Negocios", 1]], "monthly": [1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], "co": [["David", 1]], "recent": 0, "prev": 0, "mems": [{"t": "Coordinación de reunión", "d": "2025-02-03", "c": "Trabajo", "s": "La conversación gira en torno a la coordinación de una reunión. Daniel y el otro interlocutor discuten sobre si esperar un poco más para que alguien se una a la reunión. Se sugiere que si Daniel está solo, puede enviar el documento o informe después de la reunión para que el otro lo revise."}, {"t": "Discusión sobre un accesorio innovador de pádel", "d": "2025-01-27", "c": "Negocios", "s": "David Ortiz se comunica con Daniel para hablar sobre un accesorio innovador para jugadores de pádel. David agradece a Daniel por su tiempo y explica que el accesorio resuelve un problema común entre los jugadores. Aunque no puede compartir muchos detalles sin un acuerdo de confidencialidad, enfatiza"}]}, {"name": "Tamara", "kind": "nombre", "n": 2, "first": "2025-01-27", "last": "2025-01-30", "days": 599, "cats": [["Trabajo", 2]], "monthly": [2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], "co": [["Jesús", 1]], "recent": 0, "prev": 0, "mems": [{"t": "Afiliaciones y Reestructuración de Lista en el Comité de Empresa", "d": "2025-01-30", "c": "Trabajo", "s": "La conversación trata sobre la afiliación de miembros al comité de empresa y la reestructuración de la lista de espera debido a cambios internos. Se discuten los casos de varios miembros como Parrales, Jesús y Tamara, y cómo sus decisiones afectan su posición en la lista. También se menciona la posi"}, {"t": "Reunión de Coordinación y Ajustes de Lista", "d": "2025-01-27", "c": "Trabajo", "s": "Los interlocutores discuten sobre coordinar una reunión a las 12:00 para revisar una lista antes de un almuerzo. Hablan sobre la situación laboral de Tamara, quien está en un dilema entre aceptar una oferta de empleo de DB o esperar una posible contraoferta de GFT. También mencionan la fiesta de los"}]}]};
+var MEMORIA = [
+ {name:"Adri",kind:"memoria",n:0,last:"2026-12-18",lastLabel:"18 dic 2026",
+  rel:"Solo consta como «Adri»: sin apellido ni relación nombrada por ti. Vínculo observado en torno a la planificación de NeoLabs.",
+  extra:"Conversación prevista el miércoles 23 dic 2026: catálogo de mayo, plan 2027 y posible cuota plana de 2.000 €/mes frente a proyectos aislados.",
+  cats:[["NeoLabs",1]],monthly:[],co:[],mems:[]},
+ {name:"Rebeca Belejo González",kind:"memoria",n:0,last:"2026-12-18",lastLabel:"18 dic 2026",
+  rel:"Tutora de 4º de ESO C en el Colegio Aquila (curso 2026-2027) y profesora de Biología y Geología. Vínculo escolar, por correo a las familias.",
+  extra:"Último contacto: su correo del 18 dic 2026 sobre la excursión al cine del 22 dic, respondido por ti en el hilo. Sin deuda de respuesta.",
+  cats:[["Colegio Aquila",1]],monthly:[],co:[["Milagros Barrera Esquinas",0]],mems:[]},
+ {name:"Milagros Barrera Esquinas",kind:"memoria",n:0,last:"2026-12-15",lastLabel:"15 dic 2026",
+  rel:"Tutora de 4º de ESO D en el Colegio Aquila (curso 2026-2027), Departamento de Ciencias. Vínculo escolar, por correo a las familias.",
+  extra:"Último correo a las familias el 15 dic 2026 (excursión al cine). No consta contacto directo entre vosotros.",
+  cats:[["Colegio Aquila",1]],monthly:[],co:[["Rebeca Belejo González",0]],mems:[]}
+];
+var NOTES = {
+ "David":"Eres tú: el centro del radar. Tus menciones son recuerdos donde OMI te nombra a ti.",
+ "Hijas / hija":"Rol familiar en tus recuerdos. En tu memoria reciente consta el alumnado de la familia en 4º de ESO, grupos C y D del Colegio Aquila — vida diaria que OMI apenas registra, por eso parece «frío» aquí.",
+ "Madre / mamá":"Rol familiar mencionado en tus recuerdos. No consta nombre en la memoria disponible.",
+ "Padre / papá":"Rol familiar mencionado en tus recuerdos. No consta nombre en la memoria disponible.",
+ "Hermana":"Rol familiar mencionado en tus recuerdos. No consta nombre en la memoria disponible.",
+ "Hermano":"Rol familiar mencionado en tus recuerdos. No consta nombre en la memoria disponible.",
+ "Hijo":"Rol familiar mencionado en tus recuerdos. No consta nombre en la memoria disponible.",
+ "Amigos / amigas":"No es una persona: es el rol colectivo de tu círculo social en los recuerdos. Es lo más mencionado de todo el radar."
+};
+var PEOPLE = DATA.people.concat(MEMORIA);
+var byName = {}; PEOPLE.forEach(function(p){ byName[p.name]=p; });
+var MESES=["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
+function fmtD(iso){var p=iso.split("-");return parseInt(p[2],10)+" "+MESES[parseInt(p[1],10)-1]+" "+p[0];}
+function ago(days){
+  if(days<45) return "hace "+days+" días";
+  var m=Math.round(days/30.44);
+  if(m<12) return "hace "+m+(m===1?" mes":" meses");
+  var y=(days/365.25).toFixed(1).replace(".",",");
+  return "hace "+y+" años";
+}
+function temp(p){
+  if(p.kind==="memoria") return {label:"En tu memoria reciente",color:"#c4b5fd"};
+  if(p.days<=60)  return {label:"En tu órbita",color:"#3dff9e"};
+  if(p.days<=180) return {label:"Templado",color:"#39d5e8"};
+  if(p.days<=365) return {label:"Enfriándose",color:"#ffb648"};
+  return {label:"Frío en recuerdos",color:"#ff6b5e"};
+}
+function kindLabel(p){return p.kind==="rol"?"Rol":p.kind==="memoria"?"Memoria":"Nombre";}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+
+/* ---------- leyenda ---------- */
+document.getElementById("legend").innerHTML =
+ [["#3dff9e","En tu órbita (≤2 meses)"],["#39d5e8","Templado"],["#ffb648","Enfriándose"],["#ff6b5e","Frío en recuerdos"]]
+ .map(function(x){return '<span><i class="dot" style="background:'+x[0]+'"></i>'+x[1]+"</span>";}).join("")
+ + '<span><i class="sq"></i>Solo en tu memoria (dic 2026)</span>'
+ + '<span>Tamaño = nº de menciones · toca un punto</span>';
+
+/* ---------- enfriándose ---------- */
+var cold = DATA.people.filter(function(p){return p.n>=3 && p.name!=="David";})
+  .sort(function(a,b){return b.days-a.days;}).slice(0,6);
+document.getElementById("coldList").innerHTML = cold.map(function(p){
+  var t=temp(p);
+  return '<button class="cold-row" data-open="'+esc(p.name)+'">'
+    +'<i class="dot" style="background:'+t.color+';box-shadow:0 0 8px '+t.color+'"></i>'
+    +'<span><span class="nm">'+esc(p.name)+'</span><br><span class="meta">'+p.n+' menciones · última el '+fmtD(p.last)+'</span></span>'
+    +'<span class="days" style="color:'+t.color+'">'+ago(p.days)+'<small>sin aparecer</small></span></button>';
+}).join("");
+
+/* ---------- tarjetas ---------- */
+var filter="all", query="", sortBy="n";
+function spark(p){
+  if(!p.monthly.length) return '<svg class="spark" viewBox="0 0 100 34" preserveAspectRatio="none"><line x1="0" y1="30" x2="100" y2="30" stroke="#2a3d31" stroke-dasharray="3 3"/></svg>';
+  var max=Math.max.apply(null,p.monthly.concat([1])), w=100/p.monthly.length, bars="";
+  p.monthly.forEach(function(v,i){
+    var h=v?Math.max(3,v/max*30):1.5;
+    bars+='<rect x="'+(i*w+0.6)+'" y="'+(32-h)+'" width="'+(w-1.2)+'" height="'+h+'" rx="1" fill="'+(v?temp(p).color:"#2a3d31")+'" opacity="'+(v?0.95:0.6)+'"/>';
+  });
+  return '<svg class="spark" viewBox="0 0 100 34" preserveAspectRatio="none" aria-hidden="true">'+bars+'</svg>';
+}
+function renderGrid(){
+  var list=PEOPLE.filter(function(p){
+    if(filter==="nombre"&&p.kind!=="nombre")return false;
+    if(filter==="rol"&&p.kind!=="rol")return false;
+    if(filter==="memoria"&&p.kind!=="memoria")return false;
+    if(filter==="cold"&&!(p.kind!=="memoria"&&p.days>180))return false;
+    if(query&&p.name.toLowerCase().indexOf(query)<0)return false;
+    return true;
+  });
+  list.sort(function(a,b){
+    if(sortBy==="n")return b.n-a.n||a.name.localeCompare(b.name);
+    if(sortBy==="az")return a.name.localeCompare(b.name);
+    if(sortBy==="recent")return (a.days==null?-1:a.days)-(b.days==null?-1:b.days);
+    return (b.days==null?-1:b.days)-(a.days==null?-1:a.days);
+  });
+  document.getElementById("grid").innerHTML = list.length? list.map(function(p){
+    var t=temp(p);
+    return '<button class="pcard" data-open="'+esc(p.name)+'">'
+      +'<span class="top"><span class="nm">'+esc(p.name)+'</span><span class="badge">'+kindLabel(p)+'</span></span>'
+      +'<span class="temp"><i class="dot" style="background:'+t.color+';box-shadow:0 0 8px '+t.color+'"></i>'+t.label
+      +(p.kind==="memoria"?'<span class="ago">· contacto '+p.lastLabel+'</span>':'<span class="ago">· última mención '+ago(p.days)+'</span>')+'</span>'
+      +'<span class="row"><span><b>'+(p.n||"—")+'</b>menciones</span>'
+      +(p.kind==="memoria"?'<span><b>dic 2026</b>en tu memoria</span>':'<span><b>'+fmtD(p.last)+'</b>última mención</span><span><b>'+fmtD(p.first)+'</b>primera</span>')
+      +'</span>'+spark(p)
+      +'<span class="cats">'+p.cats.slice(0,3).map(function(c){return "<span>"+esc(c[0])+(p.kind==="memoria"?"":" · "+c[1])+"</span>";}).join("")+'</span>'
+      +'</button>';
+  }).join("") : '<p class="empty">Nadie coincide con ese filtro en tus recuerdos.</p>';
+}
+renderGrid();
+document.getElementById("chips").addEventListener("click",function(e){
+  var b=e.target.closest(".chip"); if(!b)return;
+  document.querySelectorAll(".chip").forEach(function(c){c.classList.remove("on");});
+  b.classList.add("on"); filter=b.dataset.f; renderGrid();
+});
+document.getElementById("q").addEventListener("input",function(e){query=e.target.value.trim().toLowerCase();renderGrid();});
+document.getElementById("sort").addEventListener("change",function(e){sortBy=e.target.value;renderGrid();});
+
+/* ---------- ficha ---------- */
+var sheet=document.getElementById("sheet"), scrim=document.getElementById("scrim");
+function openPerson(name){
+  var p=byName[name]; if(!p)return;
+  var t=temp(p), rel=p.rel||NOTES[p.name]||"Nombre propio mencionado en tus recuerdos. La relación contigo no consta en la memoria disponible: no me la invento.";
+  var h='<h3>'+esc(p.name)+'</h3>'
+    +'<p class="temp" style="margin-top:12px"><i class="dot" style="background:'+t.color+';box-shadow:0 0 10px '+t.color+'"></i>'+t.label
+    +(p.kind==="memoria"?'<span class="ago">· último contacto registrado el '+p.lastLabel+'</span>'
+      :' <span class="ago">· última mención el '+fmtD(p.last)+' ('+ago(p.days)+' respecto al fin de la exportación)</span>')+'</p>'
+    +'<p class="rel">'+esc(rel)+'</p>'
+    +(p.extra?'<p class="rel">'+esc(p.extra)+'</p>':"");
+  if(p.kind!=="memoria"){
+    h+='<div class="kpis"><div class="kpi"><b>'+p.n+'</b><span>menciones</span></div>'
+      +'<div class="kpi"><b>'+fmtD(p.first)+'</b><span>primera mención</span></div>'
+      +'<div class="kpi"><b>'+p.recent+'</b><span>en los últimos 6 meses</span></div></div>';
+    var max=Math.max.apply(null,p.monthly.concat([1]));
+    h+='<h4>Actividad mes a mes · ene 2025 – sep 2026</h4><div class="bars">'
+      +p.monthly.map(function(v,i){return '<i class="'+(v?"":"zero")+'" style="height:'+(v?Math.max(8,v/max*100):3)+'%" title="'+DATA.months[i]+": "+v+'"></i>';}).join("")
+      +'</div><div class="bars-x"><span>ene 2025</span><span>ene 2026</span><span>sep 2026</span></div>';
+    h+='<h4>De qué hablan esos recuerdos</h4><div class="cats">'
+      +p.cats.map(function(c){return "<span>"+esc(c[0])+" · "+c[1]+"</span>";}).join("")+'</div>';
+  }
+  if(p.co&&p.co.length){
+    h+='<h4>Aparece junto a</h4><div class="co">'
+      +p.co.map(function(c){return '<button data-open="'+esc(c[0])+'">'+esc(c[0])+(c[1]?' <small>×'+c[1]+"</small>":"")+'</button>';}).join("")
+      +'</div>'+(p.kind==="memoria"?'<p class="rel">Mismo ámbito escolar, no co-mención en recuerdos.</p>'
+      :'<p class="rel">Co-menciones en el mismo recuerdo: cercanía en tus conversaciones, no necesariamente relación entre ellos.</p>');
+  }
+  if(p.mems&&p.mems.length){
+    h+='<h4>Sus recuerdos ('+p.mems.length+')</h4>'
+      +p.mems.map(function(m){
+        return '<div class="mem"><div class="mt">'+esc(m.t)+'</div><div class="md">'+fmtD(m.d)+' · '+esc(m.c)+'</div>'
+          +(m.s?'<p>'+esc(m.s)+'</p>':"")+'</div>';
+      }).join("");
+  } else if(p.kind==="memoria"){
+    h+='<h4>Recuerdos OMI</h4><p class="rel">Ninguno con este nombre en la exportación. Todo lo que sabe el radar de esta persona viene de tu memoria reciente, arriba.</p>';
+  }
+  document.getElementById("sheetBody").innerHTML=h;
+  sheet.scrollTop=0; sheet.classList.add("on"); scrim.classList.add("on");
+  sheet.setAttribute("aria-hidden","false"); selected=name;
+}
+function closeSheet(){sheet.classList.remove("on");scrim.classList.remove("on");sheet.setAttribute("aria-hidden","true");selected=null;}
+document.getElementById("closeBtn").addEventListener("click",closeSheet);
+scrim.addEventListener("click",closeSheet);
+document.addEventListener("keydown",function(e){if(e.key==="Escape")closeSheet();});
+document.addEventListener("click",function(e){
+  var b=e.target.closest("[data-open]"); if(b) openPerson(b.dataset.open);
+});
+
+/* ---------- radar canvas ---------- */
+var cv=document.getElementById("radar"), ctx=cv.getContext("2d");
+var selected=null, blips=[], sweep=0, hover=null;
+var reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+function hash(s){var h=2166136261;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return (h>>>0)/4294967295;}
+function radiusFor(days){ /* escala por tramos, monótona: anillo = banda de temperatura */
+  var pts=[[0,0.13],[60,0.34],[180,0.56],[365,0.76],[650,0.92]];
+  for(var i=1;i<pts.length;i++){
+    if(days<=pts[i][0]){
+      var a=pts[i-1],b=pts[i];
+      return a[1]+(b[1]-a[1])*(days-a[0])/(b[0]-a[0]);
+    }
+  }
+  return 0.92;
+}
+function layout(){
+  blips=[];
+  DATA.people.forEach(function(p){
+    if(p.name==="David")return;
+    blips.push({p:p,ang:hash(p.name)*Math.PI*2,rad:radiusFor(p.days),
+      r:3+Math.sqrt(p.n)*1.45,color:temp(p).color,glow:0});
+  });
+  MEMORIA.forEach(function(p,i){
+    blips.push({p:p,ang:-Math.PI/2+(i-1)*0.62,rad:1.0,r:6,color:"#c4b5fd",glow:0,square:true});
+  });
+}
+layout();
+function resize(){
+  var w=cv.clientWidth, dpr=Math.min(window.devicePixelRatio||1,2);
+  cv.width=w*dpr; cv.height=w*dpr; ctx.setTransform(dpr,0,0,dpr,0,0);
+}
+window.addEventListener("resize",resize); resize();
+function draw(now){
+  var W=cv.clientWidth, cx=W/2, cy=W/2, R=W/2-34;
+  ctx.clearRect(0,0,W,W);
+  /* anillos */
+  var rings=[[radiusFor(60),"2 meses"],[radiusFor(180),"6 meses"],[radiusFor(365),"1 año"],[0.92,"+1 año"]];
+  ctx.font='10px "IBM Plex Mono",monospace';
+  rings.forEach(function(rg){
+    ctx.beginPath();ctx.arc(cx,cy,R*rg[0],0,Math.PI*2);
+    ctx.strokeStyle="rgba(61,255,158,.16)";ctx.lineWidth=1;ctx.stroke();
+    ctx.fillStyle="rgba(147,168,155,.75)";
+    ctx.fillText(rg[1],cx+4,cy-R*rg[0]+12);
+  });
+  /* órbita memoria */
+  ctx.beginPath();ctx.arc(cx,cy,R*1.0,0,Math.PI*2);
+  ctx.setLineDash([4,6]);ctx.strokeStyle="rgba(196,181,253,.4)";ctx.stroke();ctx.setLineDash([]);
+  ctx.fillStyle="rgba(196,181,253,.85)";ctx.fillText("tu memoria · dic 2026",cx-52,cy+R+20);
+  /* radios */
+  for(var i=0;i<12;i++){
+    var a=i*Math.PI/6;
+    ctx.beginPath();ctx.moveTo(cx,cy);
+    ctx.lineTo(cx+Math.cos(a)*R*0.92,cy+Math.sin(a)*R*0.92);
+    ctx.strokeStyle="rgba(61,255,158,.06)";ctx.stroke();
+  }
+  /* barrido */
+  if(!reduced){
+    sweep=(now/2600)%(Math.PI*2);
+    for(var s=0;s<44;s++){
+      var a0=sweep-s*0.016;
+      ctx.beginPath();ctx.moveTo(cx,cy);
+      ctx.arc(cx,cy,R*0.92,a0-0.017,a0);ctx.closePath();
+      ctx.fillStyle="rgba(61,255,158,"+(0.16*(1-s/44))+")";ctx.fill();
+    }
+    ctx.beginPath();ctx.moveTo(cx,cy);
+    ctx.lineTo(cx+Math.cos(sweep)*R*0.92,cy+Math.sin(sweep)*R*0.92);
+    ctx.strokeStyle="rgba(61,255,158,.85)";ctx.lineWidth=1.6;ctx.stroke();ctx.lineWidth=1;
+  }
+  /* centro: David */
+  var pulse=reduced?0:Math.sin(now/600)*1.6;
+  ctx.beginPath();ctx.arc(cx,cy,11+pulse,0,Math.PI*2);
+  ctx.fillStyle="rgba(61,255,158,.14)";ctx.fill();
+  ctx.beginPath();ctx.arc(cx,cy,6,0,Math.PI*2);ctx.fillStyle="#e8f2ec";ctx.fill();
+  ctx.font='600 11px "IBM Plex Mono",monospace';ctx.fillStyle="#e8f2ec";
+  ctx.textAlign="center";ctx.fillText("TÚ",cx,cy+24);ctx.textAlign="left";
+  /* blips */
+  var labelRects=[], pendingLabels=[];
+  blips.slice().sort(function(a,b){return b.p.n-a.p.n;}).forEach(function(b){
+    var x=cx+Math.cos(b.ang)*R*b.rad, y=cy+Math.sin(b.ang)*R*b.rad;
+    b.x=x;b.y=y;
+    var diff=((sweep-b.ang)%(Math.PI*2)+Math.PI*2)%(Math.PI*2);
+    if(!reduced&&diff<0.12)b.glow=1; else b.glow=Math.max(0,b.glow-0.006);
+    var isSel=selected===b.p.name, isHov=hover===b;
+    var rr=b.r+(isSel?3:0)+b.glow*2.5;
+    ctx.beginPath();ctx.arc(x,y,rr+7+b.glow*9,0,Math.PI*2);
+    ctx.fillStyle=b.color+(isSel?"33":"14");ctx.fill();
+    if(b.square){
+      ctx.fillStyle=b.color;
+      ctx.fillRect(x-rr*0.8,y-rr*0.8,rr*1.6,rr*1.6);
+    }else{
+      ctx.beginPath();ctx.arc(x,y,rr,0,Math.PI*2);ctx.fillStyle=b.color;ctx.fill();
+    }
+    if(isSel){ctx.beginPath();ctx.arc(x,y,rr+6,0,Math.PI*2);ctx.strokeStyle="#fff";ctx.stroke();}
+    var showLabel=isSel||isHov||b.square||(W<520?b.p.n>=18:b.p.n>=9);
+    if(showLabel){
+      ctx.font='600 11.5px Archivo,sans-serif';
+      var label=b.p.name.split(" / ")[0].split(" ")[0]==="Rebeca"?"Rebeca":b.p.name.split(" / ")[0].split(" ")[0]==="Milagros"?"Milagros":b.p.name;
+      var tw=ctx.measureText(label).width;
+      var lx=Math.min(Math.max(x-tw/2,4),W-tw-4), ly=y-rr-9;
+      if(ly<14)ly=y+rr+16;
+      var rect=[lx-4,ly-11,tw+8,16], clash=false;
+      for(var q=0;q<labelRects.length;q++){
+        var o=labelRects[q];
+        if(rect[0]<o[0]+o[2]&&rect[0]+rect[2]>o[0]&&rect[1]<o[1]+o[3]&&rect[1]+rect[3]>o[1]){clash=true;break;}
+      }
+      if(!clash||isSel||isHov){
+        labelRects.push(rect);
+        pendingLabels.push({rect:rect,label:label,lx:lx,ly:ly,sel:isSel});
+      }
+    }
+  });
+  pendingLabels.forEach(function(L){
+    ctx.font='600 11.5px Archivo,sans-serif';
+    ctx.fillStyle="rgba(5,8,7,.85)";
+    ctx.fillRect(L.rect[0],L.rect[1],L.rect[2],L.rect[3]);
+    ctx.fillStyle=L.sel?"#fff":"rgba(232,242,236,.95)";
+    ctx.fillText(L.label,L.lx,L.ly+1);
+  });
+  if(!reduced)requestAnimationFrame(draw);
+}
+if(reduced){draw(0);}else{requestAnimationFrame(draw);}
+function pickBlip(e){
+  var rect=cv.getBoundingClientRect(), x=e.clientX-rect.left, y=e.clientY-rect.top, best=null,bd=1e9;
+  blips.forEach(function(b){
+    var d=Math.hypot(b.x-x,b.y-y);
+    if(d<Math.max(20,b.r+10)&&d<bd){bd=d;best=b;}
+  });
+  return best;
+}
+cv.addEventListener("click",function(e){var b=pickBlip(e);if(b)openPerson(b.p.name);});
+cv.addEventListener("mousemove",function(e){hover=pickBlip(e);cv.style.cursor=hover?"pointer":"default";if(reduced)draw(0);});
+</script>
+<a href="../" id="neo-volver" style="position:fixed;left:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:2147483647;font:600 12px/1 -apple-system,system-ui,sans-serif;color:#e8f6ff;background:rgba(10,14,24,.78);border:1px solid rgba(120,220,255,.45);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);padding:10px 14px;border-radius:999px;text-decoration:none;letter-spacing:.1em">&#8592; APPS</a></body>
+</html>

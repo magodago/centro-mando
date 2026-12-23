@@ -1,0 +1,541 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>Gemelo digital — David</title>
+<style>
+:root{
+  --bg:#060708; --panel:#0c0e0f; --line:#232728; --line2:#33393b;
+  --ink:#f4f6f5; --mut:#9aa5a3; --dim:#6b7573;
+  --acc:#7ee8c7; --amber:#f5c451; --red:#ff7a6b; --cyan:#8fd8ff;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+::selection{background:var(--acc);color:#04120c}
+.wrap{max-width:1180px;margin:0 auto;padding:0 22px}
+button{font-family:inherit;cursor:pointer;min-height:40px}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+
+/* ---------- hero ---------- */
+.hero{position:relative;overflow:hidden;border-bottom:1px solid var(--line)}
+#twin{position:absolute;inset:0;width:100%;height:100%;opacity:.9}
+.hero-in{position:relative;padding:64px 0 0;pointer-events:none}
+.hero-in button{pointer-events:auto}
+.kicker{font-family:var(--mono);font-size:11px;letter-spacing:.32em;text-transform:uppercase;color:var(--acc);margin:0 0 18px}
+h1{font-family:var(--serif);font-weight:400;font-size:clamp(44px,8.5vw,104px);line-height:.98;margin:0;letter-spacing:-.01em;max-width:9ch}
+h1 em{font-style:italic;color:var(--acc)}
+.lede{max-width:56ch;color:#c3ccc9;font-size:clamp(15px,2vw,18px);line-height:1.65;margin:26px 0 0;text-shadow:0 1px 12px rgba(6,7,8,.95),0 0 4px rgba(6,7,8,.9)}
+h1,.kicker{text-shadow:0 1px 16px rgba(6,7,8,.9)}
+.lede b{color:var(--ink);font-weight:600}
+.hero-meta{display:flex;flex-wrap:wrap;gap:0;margin-top:44px;border-top:1px solid var(--line2);background:rgba(6,7,8,.72);backdrop-filter:blur(6px)}
+.hm{flex:1 1 150px;padding:18px 20px 20px;border-right:1px solid var(--line)}
+.hm:last-child{border-right:0}
+.hm .n{font-family:var(--serif);font-size:34px;line-height:1}
+.hm .n small{font-size:16px;color:var(--mut)}
+.hm .l{font-family:var(--mono);font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--dim);margin-top:8px;line-height:1.6}
+
+/* ---------- sections ---------- */
+section{padding:72px 0 8px}
+.sec-head{display:flex;align-items:baseline;gap:18px;border-bottom:1px solid var(--line2);padding-bottom:16px;margin-bottom:34px;flex-wrap:wrap}
+.sec-head .no{font-family:var(--mono);font-size:12px;color:var(--acc);letter-spacing:.2em}
+.sec-head h2{font-family:var(--serif);font-weight:400;font-size:clamp(28px,4.4vw,44px);margin:0;line-height:1.05}
+.sec-head p{margin:0 0 0 auto;color:var(--mut);font-size:14px;max-width:38ch;line-height:1.6}
+
+/* day selector */
+.days{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--line2)}
+.day{background:transparent;border:0;border-right:1px solid var(--line);color:var(--mut);text-align:left;padding:18px 18px 16px;transition:background .2s,color .2s}
+.day:last-child{border-right:0}
+.day .dw{font-family:var(--mono);font-size:10px;letter-spacing:.22em;text-transform:uppercase}
+.day .dn{font-family:var(--serif);font-size:30px;color:var(--ink);line-height:1.15}
+.day .dt{font-size:12.5px;line-height:1.45;margin-top:4px}
+.day[aria-selected="true"]{background:var(--ink);color:#3c4341}
+.day[aria-selected="true"] .dn{color:#060708}
+.day[aria-selected="true"] .dw{color:#0a7a5c}
+.day:hover:not([aria-selected="true"]){background:var(--panel);color:var(--ink)}
+
+.verdict{display:grid;grid-template-columns:1.5fr 1fr;gap:0;border:1px solid var(--line2);border-top:0}
+.verdict-main{padding:30px 32px;border-right:1px solid var(--line)}
+.verdict-main .tag{font-family:var(--mono);font-size:10px;letter-spacing:.24em;text-transform:uppercase;color:var(--acc)}
+.verdict-main h3{font-family:var(--serif);font-weight:400;font-size:clamp(24px,3.4vw,36px);line-height:1.2;margin:12px 0 12px}
+.verdict-main p{color:var(--mut);line-height:1.7;margin:0;font-size:15px;max-width:62ch}
+.meters{padding:30px 32px;display:flex;flex-direction:column;gap:22px;justify-content:center}
+.meter .ml{display:flex;justify-content:space-between;font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--mut);margin-bottom:8px}
+.meter .ml b{color:var(--ink)}
+.bar{height:3px;background:var(--line2);position:relative}
+.bar i{position:absolute;inset:0 auto 0 0;background:var(--acc);transition:width .7s cubic-bezier(.2,.8,.2,1)}
+.bar.warn i{background:var(--amber)} .bar.hot i{background:var(--red)}
+.meter small{display:block;color:var(--dim);font-size:12px;margin-top:7px;line-height:1.5}
+
+/* scrubber */
+.scrub{margin-top:44px}
+.scrub-top{display:flex;align-items:baseline;gap:16px;flex-wrap:wrap}
+.scrub-top .clock{font-family:var(--mono);font-size:clamp(30px,5vw,46px);letter-spacing:.02em}
+.scrub-top .phase{color:var(--acc);font-family:var(--mono);font-size:11px;letter-spacing:.22em;text-transform:uppercase}
+.scrub-top p{margin:0 0 0 auto;color:var(--dim);font-size:13px}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px;background:transparent;margin:6px 0 0}
+input[type=range]::-webkit-slider-runnable-track{height:2px;background:linear-gradient(90deg,var(--acc) var(--fill,30%),var(--line2) var(--fill,30%))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:var(--bg);border:2px solid var(--acc);margin-top:-10px;cursor:grab}
+input[type=range]::-moz-range-track{height:2px;background:var(--line2)}
+input[type=range]::-moz-range-progress{height:2px;background:var(--acc)}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--bg);border:2px solid var(--acc);cursor:grab}
+.ticks{display:flex;justify-content:space-between;font-family:var(--mono);font-size:10px;color:var(--dim);letter-spacing:.1em}
+
+/* timeline */
+.tl{margin-top:36px;border-top:1px solid var(--line)}
+.ev{display:grid;grid-template-columns:92px 26px 1fr auto;gap:0 14px;padding:20px 6px;border-bottom:1px solid var(--line);align-items:start;transition:opacity .3s,background .3s}
+.ev .t{font-family:var(--mono);font-size:14px;color:var(--mut);padding-top:2px}
+.ev .dot{width:11px;height:11px;border-radius:50%;border:2px solid var(--dim);margin-top:5px;justify-self:center;background:var(--bg)}
+.ev h4{margin:0;font-size:17px;font-weight:600;line-height:1.35}
+.ev p{margin:6px 0 0;color:var(--mut);font-size:14px;line-height:1.65;max-width:68ch}
+.ev .src{font-family:var(--mono);font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim);border:1px solid var(--line2);padding:5px 8px;white-space:nowrap;margin-top:2px}
+.ev.risk .dot{border-color:var(--amber);background:var(--amber)}
+.ev.hot .dot{border-color:var(--red);background:var(--red)}
+.ev.good .dot{border-color:var(--acc);background:var(--acc)}
+.ev.past{opacity:.38}
+.ev.now{background:linear-gradient(90deg,rgba(126,232,199,.07),transparent 65%)}
+.ev.now .t{color:var(--acc)}
+
+/* three questions */
+.trio{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--line2)}
+.trio>div{padding:30px 30px 34px;border-right:1px solid var(--line)}
+.trio>div:last-child{border-right:0}
+.trio .q{font-family:var(--mono);font-size:10px;letter-spacing:.24em;text-transform:uppercase;color:var(--dim)}
+.trio h3{font-family:var(--serif);font-weight:400;font-size:25px;line-height:1.25;margin:14px 0 14px}
+.trio p{color:var(--mut);font-size:14.5px;line-height:1.7;margin:0}
+.trio p b{color:var(--ink)}
+.trio .accent-a{color:var(--amber)} .trio .accent-r{color:var(--red)} .trio .accent-g{color:var(--acc)}
+
+/* prepare list */
+.prep{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.prep li{display:grid;grid-template-columns:52px 1fr auto;gap:16px;align-items:baseline;padding:19px 6px;border-bottom:1px solid var(--line)}
+.prep .idx{font-family:var(--serif);font-style:italic;font-size:22px;color:var(--acc)}
+.prep h4{margin:0;font-size:16.5px;font-weight:600}
+.prep p{margin:5px 0 0;color:var(--mut);font-size:14px;line-height:1.65;max-width:70ch}
+.prep .when{font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);white-space:nowrap}
+
+/* patterns */
+.pat{display:grid;grid-template-columns:1fr 1fr;gap:0 56px}
+.pat-row{padding:24px 0;border-bottom:1px solid var(--line)}
+.pat-row h4{margin:0 0 8px;font-size:16px;font-weight:600}
+.pat-row h4 span{color:var(--acc);font-family:var(--mono);font-size:12px;margin-right:10px}
+.pat-row p{margin:0;color:var(--mut);font-size:14.5px;line-height:1.7}
+.pat-row p b{color:var(--ink)}
+
+/* what-if */
+.whatif{border:1px solid var(--line2);padding:32px}
+.whatif h3{font-family:var(--serif);font-weight:400;font-size:27px;margin:0 0 8px}
+.whatif>p{color:var(--mut);margin:0 0 24px;font-size:14.5px;line-height:1.65;max-width:64ch}
+.scen{display:flex;flex-wrap:wrap;gap:10px}
+.scen button{background:transparent;border:1px solid var(--line2);color:var(--mut);padding:12px 18px;font-size:14px;border-radius:0;transition:all .2s}
+.scen button:hover{border-color:var(--mut);color:var(--ink)}
+.scen button[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:#04120c;font-weight:600}
+.scen-out{margin-top:26px;border-top:1px solid var(--line);padding-top:24px;display:none}
+.scen-out.on{display:block}
+.scen-out .big{font-family:var(--serif);font-size:clamp(21px,3vw,29px);line-height:1.35;max-width:30ch}
+.scen-out p{color:var(--mut);line-height:1.7;font-size:15px;max-width:68ch}
+
+/* horizon */
+.hor{border-top:1px solid var(--line)}
+.hor-row{display:grid;grid-template-columns:150px 1fr auto;gap:20px;padding:20px 6px;border-bottom:1px solid var(--line);align-items:baseline}
+.hor-row .d{font-family:var(--mono);font-size:13px;color:var(--acc)}
+.hor-row h4{margin:0;font-size:16.5px;font-weight:600}
+.hor-row p{margin:5px 0 0;color:var(--mut);font-size:14px;line-height:1.65;max-width:66ch}
+.hor-row .st{font-family:var(--mono);font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim);white-space:nowrap}
+.hor-row .st.warn{color:var(--amber)}
+
+/* honesty */
+.honest{background:var(--panel);border:1px solid var(--line2);padding:34px 36px;margin:72px 0 0}
+.honest h3{font-family:var(--serif);font-weight:400;font-size:26px;margin:0 0 16px}
+.honest ul{margin:0;padding-left:20px;color:var(--mut);line-height:1.85;font-size:14.5px}
+.honest b{color:var(--ink)}
+footer{padding:44px 0 64px;color:var(--dim);font-size:13px;line-height:1.7;display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap}
+footer .mono{font-family:var(--mono);font-size:10.5px;letter-spacing:.18em;text-transform:uppercase}
+
+@media(max-width:860px){
+  #twin{opacity:.55}
+  .lede{max-width:34ch}
+  .verdict{grid-template-columns:1fr}
+  .verdict-main{border-right:0;border-bottom:1px solid var(--line);padding:26px 22px}
+  .meters{padding:26px 22px}
+  .trio{grid-template-columns:1fr}
+  .trio>div{border-right:0;border-bottom:1px solid var(--line);padding:26px 22px}
+  .trio>div:last-child{border-bottom:0}
+  .pat{grid-template-columns:1fr}
+  .days{grid-template-columns:repeat(2,1fr)}
+  .day{border-bottom:1px solid var(--line)}
+  .day:nth-child(2){border-right:0}
+  .day:nth-child(3),.day:nth-child(4){border-bottom:0}
+  .ev{grid-template-columns:64px 20px 1fr}
+  .ev .src{display:none}
+  .hor-row{grid-template-columns:1fr;gap:6px}
+  .prep li{grid-template-columns:38px 1fr}
+  .prep .when{grid-column:2}
+  .hero-in{padding-top:44px}
+  .hm{flex-basis:44%}
+  .hm:nth-child(2){border-right:0}
+  .hm:nth-child(1),.hm:nth-child(2){border-bottom:1px solid var(--line)}
+  section{padding-top:54px}
+  .whatif,.honest{padding:26px 22px}
+  .scrub-top p{margin-left:0;width:100%}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <canvas id="twin" aria-hidden="true"></canvas>
+  <div class="wrap hero-in">
+    <p class="kicker">Gemelo digital · Simulación de tu jornada</p>
+    <h1>Tu día, <em>antes</em> de vivirlo.</h1>
+    <p class="lede">Soy tu gemelo: cruzo tu <b>calendario</b>, tus <b>1.341 recuerdos</b> y tus patrones reales para simular las próximas 96 horas — dónde perderás tiempo, qué conversación se complicará y qué conviene preparar. Foto tomada la noche del <b>sábado 19 de diciembre de 2026</b>, mientras duermes.</p>
+    <div class="hero-meta">
+      <div class="hm"><div class="n">1.341</div><div class="l">Recuerdos en tu<br>segundo cerebro</div></div>
+      <div class="hm"><div class="n">3.452</div><div class="l">Conexiones semánticas<br>entre recuerdos</div></div>
+      <div class="hm"><div class="n">15 <small>/ 0</small></div><div class="l">Emails NeoLabs enviados<br>/ respuestas recibidas</div></div>
+      <div class="hm"><div class="n">1.000&nbsp;€</div><div class="l">Objetivo mensual<br>NeoLabs · en curso</div></div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- 01 SIMULACIÓN -->
+  <section id="simulacion">
+    <div class="sec-head">
+      <span class="no">01</span><h2>La simulación</h2>
+      <p>Cuatro días con datos reales. Elige un día y arrastra la hora para recorrerlo antes de que ocurra.</p>
+    </div>
+
+    <div class="days" role="tablist" aria-label="Día a simular">
+      <button class="day" role="tab" data-day="0" aria-selected="true"><span class="dw">Domingo</span><div class="dn">20 dic</div><div class="dt">Revisión de las siete ideas</div></button>
+      <button class="day" role="tab" data-day="1" aria-selected="false"><span class="dw">Lunes</span><div class="dn">21 dic</div><div class="dt">Seguimientos día 7 empiezan</div></button>
+      <button class="day" role="tab" data-day="2" aria-selected="false"><span class="dw">Martes</span><div class="dn">22 dic</div><div class="dt">Cine del colegio · 10:00</div></button>
+      <button class="day" role="tab" data-day="3" aria-selected="false"><span class="dw">Miércoles</span><div class="dn">23 dic</div><div class="dt">Adri · balance · Hark Pro</div></button>
+    </div>
+
+    <div class="verdict">
+      <div class="verdict-main">
+        <span class="tag" id="vTag">Veredicto del gemelo</span>
+        <h3 id="vTitle"></h3>
+        <p id="vText"></p>
+      </div>
+      <div class="meters" id="meters"></div>
+    </div>
+
+    <div class="scrub">
+      <div class="scrub-top">
+        <span class="clock" id="clock">09:00</span>
+        <span class="phase" id="phase"></span>
+        <p>Arrastra para viajar por el día simulado</p>
+      </div>
+      <input type="range" id="timeRange" min="360" max="1380" step="15" value="540" aria-label="Hora del día simulado">
+      <div class="ticks"><span>06:00</span><span>09:00</span><span>12:00</span><span>15:00</span><span>18:00</span><span>21:00</span><span>23:00</span></div>
+    </div>
+
+    <div class="tl" id="timeline"></div>
+  </section>
+
+  <!-- 02 TRES PREGUNTAS -->
+  <section id="preguntas">
+    <div class="sec-head">
+      <span class="no">02</span><h2>Lo que el gemelo ve venir</h2>
+      <p>Las tres preguntas que le pediste responder cada mañana, contestadas con tus datos de esta semana.</p>
+    </div>
+    <div class="trio">
+      <div>
+        <span class="q">Dónde perderás tiempo</span>
+        <h3 class="accent-a">Revisando siete apps nuevas de golpe</h3>
+        <p>Me pediste las siete ideas «una por una, con criterio». Tu patrón documentado es otro: pruebas en el iPhone, detectas el fallo en minutos y pides la corrección al momento — así fue con los juegos de las gafas y con la cabeza del segundo cerebro. <b>Reserva bloques cortos por app</b> o el domingo se te irá en iteraciones sin cerrar ninguna revisión.</p>
+      </div>
+      <div>
+        <span class="q">Conversación complicada</span>
+        <h3 class="accent-r">El miércoles con Adri: 2.000&nbsp;€/mes</h3>
+        <p>Cuota plana de 24.000&nbsp;€/año frente a proyectos sueltos, catálogo de mayo y plan 2027. Zeus y Neo ya acordaron la propuesta híbrida — proyecto como puerta, cuota como destino — pero <b>la decisión es tuya y aún no está tomada</b>. Llega con tu cifra mínima decidida, no a descubrirla en la llamada.</p>
+      </div>
+      <div>
+        <span class="q">Qué preparar</span>
+        <h3 class="accent-g">El balance de la tanda 1, sin autoengaño</h3>
+        <p>15 emails a empresas fuera de Madrid, seguimientos de día 3 enviados, <b>cero respuestas y cero rebotes</b> a 18 de diciembre. El balance final es el miércoles 23. Prepara ya la lectura honesta: ¿falla la oferta, el canal o el momento navideño? Tu gemelo apuesta por canal + fechas, no por el producto.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 03 PREPARAR -->
+  <section id="preparar">
+    <div class="sec-head">
+      <span class="no">03</span><h2>Prepárate hoy, domingo</h2>
+      <p>En orden de impacto. Todo sale de compromisos reales ya en tu memoria, nada inventado.</p>
+    </div>
+    <ol class="prep">
+      <li><span class="idx">1</span><div><h4>Decide tu postura para Adri antes del miércoles</h4><p>Cuota plana de 2.000&nbsp;€/mes, proyectos sueltos o el híbrido que propuso el equipo. Y ojo al riesgo que sigue sin despejar: la cláusula de exclusividad de tu contrato con Grupo GFT condiciona facturar NeoLabs.</p></div><span class="when">Antes del mié 23</span></li>
+      <li><span class="idx">2</span><div><h4>Crea el alias hola@neolabs.me como remitente</h4><p>Los 15 emails de la tanda 1 salieron desde tu Gmail personal porque el alias aún no es identidad de envío efectiva. Es un trámite de unos 2 minutos que solo puedes hacer tú, y afecta a cómo te percibe cada prospecto.</p></div><span class="when">2 minutos · solo tú</span></li>
+      <li><span class="idx">3</span><div><h4>Deja listos los seguimientos de día 7</h4><p>Tocan entre el lunes 21 y el miércoles 23, incluido SIS Inmobiliaria, que quedó sin seguimiento de día 3 por decisión tuya. En semana de Navidad, un mensaje breve y humano gana a otro email comercial.</p></div><span class="when">Lun 21 – mié 23</span></li>
+      <li><span class="idx">4</span><div><h4>Pide las fotografías de Navidad del colegio</h4><p>El plazo va del 15 al 22 de diciembre, ambos inclusive. El martes además es la excursión al cine en inglés: salida 10:00, sesión 11:00 en Cine El Ferial de Parla, ya autorizada y en tu calendario.</p></div><span class="when">Cierra mar 22</span></li>
+      <li><span class="idx">5</span><div><h4>Prueba JUEGOS v0.8.18 en las gafas y cierra el tema</h4><p>La corrección de índices tras eliminar Hundir la flota y Blackjack está compilada y verificada en código, pero pendiente de tu prueba en las RayNeo. Hasta que la veas, no consta como buena.</p></div><span class="when">Cuando quieras</span></li>
+    </ol>
+  </section>
+
+  <!-- 04 PATRONES -->
+  <section id="patrones">
+    <div class="sec-head">
+      <span class="no">04</span><h2>Tus patrones, medidos</h2>
+      <p>Lo que tu memoria persistente y tus 1.263 conversaciones de OMI dicen de cómo funcionas.</p>
+    </div>
+    <div class="pat">
+      <div class="pat-row"><h4><span>P·01</span>Iteras en caliente, de noche</h4><p>El segundo cerebro pasó por cuatro versiones en una sola noche del 19: red, conexiones semánticas, cabeza con tu foto, cabeza genérica, cara modelada. <b>Tu mejor trabajo nace de ver, corregir y volver a ver</b> — por eso el gemelo te da la simulación visual, no un informe.</p></div>
+      <div class="pat-row"><h4><span>P·02</span>Exiges QA real, no promesas</h4><p>«No te lo estás tomando en serio, ¿no?» — detectaste botones cortados y micrófonos mudos que el código no vio. Tu criterio: <b>probado en tu iPhone o en tus gafas, o no existe</b>. Este gemelo se ha verificado igual, en móvil y escritorio.</p></div>
+      <div class="pat-row"><h4><span>P·03</span>Tu mañana ya está automatizada</h4><p>Podcast «La Mesa de NeoLabs» a las 07:30, briefing de Gmail y noticias a las 08:47, microdosis de inglés por la mañana y chino por la tarde en las gafas. <b>El gemelo encaja antes del podcast</b>: predicción primero, noticias después.</p></div>
+      <div class="pat-row"><h4><span>P·04</span>Delegas todo, decides tú</h4><p>«Hazlo tú solo, tienes todos mis permisos» — pero el veredicto final siempre es tuyo: precios, contactos de alquiler, qué juego se elimina. El gemelo propone y prepara; <b>ningún mensaje sale sin tu sí</b>.</p></div>
+      <div class="pat-row"><h4><span>P·05</span>Premium o nada</h4><p>«Solo me gustan los trabajos de calidad premium». Blanco y negro editorial, nada que parezca plantilla. Es el lenguaje de esta página y el listón que tu gemelo aplica a todo lo que te prepare.</p></div>
+      <div class="pat-row"><h4><span>P·06</span>Tu cabeza está en NeoLabs</h4><p>De tus frentes activos, el objetivo de 1.000&nbsp;€/mes es el que tiene fecha, cifra y urgencia declarada «vital». Cada día simulado lo pesa: si un día no mueve NeoLabs, el gemelo te lo dice.</p></div>
+    </div>
+  </section>
+
+  <!-- 05 WHAT IF -->
+  <section id="escenarios">
+    <div class="sec-head">
+      <span class="no">05</span><h2>¿Y si…?</h2>
+      <p>Escenarios que tu gemelo puede simular con lo que ya sabe. Toca uno.</p>
+    </div>
+    <div class="whatif">
+      <h3>Simula una decisión</h3>
+      <p>No son predicciones mágicas: son consecuencias razonadas desde tus datos reales de hoy. Donde falta un dato, se dice.</p>
+      <div class="scen" id="scenBtns">
+        <button data-s="0" aria-pressed="false">¿Y si un prospecto responde el lunes?</button>
+        <button data-s="1" aria-pressed="false">¿Y si acepto la cuota de 2.000&nbsp;€/mes?</button>
+        <button data-s="2" aria-pressed="false">¿Y si el miércoles no hay respuestas?</button>
+        <button data-s="3" aria-pressed="false">¿Y si dedico el domingo solo a revisar?</button>
+      </div>
+      <div class="scen-out" id="scenOut" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <!-- 06 HORIZONTE -->
+  <section id="horizonte">
+    <div class="sec-head">
+      <span class="no">06</span><h2>Horizonte</h2>
+      <p>Lo que tu gemelo ya tiene en el radar más allá de esta semana.</p>
+    </div>
+    <div class="hor">
+      <div class="hor-row"><span class="d">23 dic 2026</span><div><h4>Se activa tu cuenta de Hark Pro</h4><p>Pediste que se te recordara ese día para valorar unir su agente al equipo Neo + Zeus.</p></div><span class="st">Recordatorio pedido</span></div>
+      <div class="hor-row"><span class="d">5–7 ene 2027</span><div><h4>Real Madrid, octavos de Copa ante el CE Europa</h4><p>Partido único fuera, en el Nou Sardenya. Día exacto aún por confirmar entre el 5, 6 y 7.</p></div><span class="st warn">Fecha por cerrar</span></div>
+      <div class="hor-row"><span class="d">14 ene 2027</span><div><h4>OpenAI retira GPT-4o y GPT-4.1</h4><p>Pendiente comprobar si NeoLabs usa alguno de esos modelos antes de la retirada.</p></div><span class="st warn">Sin comprobar</span></div>
+      <div class="hor-row"><span class="d">17 feb 2027</span><div><h4>Cambian las condiciones de tus cuentas ING</h4><p>Nuevos Planes ING: conviene consultar los cambios de tu contrato antes de esa fecha.</p></div><span class="st">En el radar</span></div>
+      <div class="hor-row"><span class="d">Sin fecha</span><div><h4>Alquiler: 8 candidatos vigilados, ninguno contactado</h4><p>Máximo 1.000&nbsp;€/mes y al menos 2 habitaciones, entre 700 y 1.000&nbsp;€ en Griñón, Yeles, Parla e Illescas. Solo se te avisa si uno nuevo pasa los filtros y mejora lo presentado.</p></div><span class="st">Vigilancia activa</span></div>
+    </div>
+
+    <div class="honest">
+      <h3>Lo que tu gemelo aún no sabe</h3>
+      <ul>
+        <li><b>Tu calendario laboral de Grupo GFT</b> no está en esta foto: las horas de trabajo entre semana son estimación, no dato. Conectarlo afinaría cada simulación.</li>
+        <li><b>Sueño y energía:</b> sin datos de salud sincronizados aquí, el gemelo no finge medir tu cansancio. Pendiente de conectar.</li>
+        <li><b>Los medidores son estimaciones razonadas</b> desde compromisos y patrones reales, no probabilidades calculadas. Se etiquetan como lo que son.</li>
+        <li><b>Esta página es una foto del 19 de diciembre de 2026.</b> No se actualiza sola: cada mañana, Zeus puede regenerarla con el calendario y los recuerdos nuevos de OMI.</li>
+        <li><b>Privado:</b> construido solo con tu memoria y tus recuerdos. No compartas esta página públicamente.</li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<footer class="wrap">
+  <span>Gemelo digital de David · Simulación generada por Zeus la noche del 19 de diciembre de 2026</span>
+  <span class="mono">1.341 recuerdos · 26 personas · 31 nebulosas</span>
+</footer>
+
+<script>
+/* ============ datos reales (memoria persistente, 19 dic 2026) ============ */
+var DAYS=[
+{tag:"Domingo 20 · día de revisión",title:"Día de veredicto: siete ideas nuevas y tu criterio encima de la mesa.",
+ text:"Anoche pediste las siete apps una por una y te fuiste a dormir. Hoy despiertas con trabajo de revisión, no de producción. Tu patrón dice que probarás cada una en el iPhone, encontrarás el fallo que el código no vio y pedirás la corrección en caliente. El riesgo no es que algo falle: es que la revisión se coma el día y NeoLabs no avance ni un paso.",
+ meters:[["Carga del día",62,"","Siete revisiones + rutina de domingo"],["Riesgo de dispersión",78,"warn","Tu patrón: iterar en caliente sin cerrar"],["Avance NeoLabs",25,"hot","Nada programado hoy mueve los 1.000 €"]],
+ events:[
+  ["07:30","Podcast «La Mesa de NeoLabs»","Tu episodio diario: tiempo en el Señorío de Illescas, diésel más barato cercano, IA, magia, política y Real Madrid. Unos 12 minutos.","Rutina real","good"],
+  ["08:47","Briefing de Gmail y noticias","Resumen de correo más 3–5 titulares de las últimas horas, sin repetir lo del podcast. Ojo a cualquier correo que invoque el incidente de LALIGA: riesgo de suplantación.","Rutina real","risk"],
+  ["09:30","Microdosis de inglés en las gafas","Tarjeta breve de lectura rápida, sin responder, como pediste. Repetición espaciada desde un banco de 161 entradas EN/ZH.","Rutina real","good"],
+  ["10:00","Revisión de las siete ideas","Gemelo digital, sala de guerra, oráculo, radar, copiloto, máquina del tiempo y entrenador. Una por una, con criterio, como pediste. Bloques cortos o se alarga hasta la noche.","Tu encargo","risk"],
+  ["14:00","Pausa real, sin pantallas","El gemelo la protege: tu historial de noches de iteración dice que sin pausa, la tarde hereda el cansancio de la mañana. Estimación, no dato de salud.","Estimación",""],
+  ["17:00","Chino en las gafas + prueba de JUEGOS","Microdosis de tarde y, si te apetece, la prueba pendiente de JUEGOS v0.8.18 en las RayNeo: menú de 10 juegos tras eliminar Hundir la flota y Blackjack.","Pendiente tuyo",""],
+  ["19:00","Ventana NeoLabs de 45 minutos","El único hueco que el gemelo te roba hoy: alias de envío creado y seguimientos de día 7 redactados. Mañana salen sin pensar.","Propuesta","good"],
+  ["21:30","Repaso de idiomas y cierre","Tercera microdosis del día. Deja decidido qué app de las siete se queda y cuál se descarta: mañana es lunes de seguimientos.","Rutina real",""]]},
+{tag:"Lunes 21 · semana de Navidad",title:"Lunes de seguimientos: la tanda 1 entra en su recta final.",
+ text:"Empiezan los seguimientos de día 7 a los prospectos de NeoLabs, en la peor semana del año para que una pyme responda a un email comercial. Tu gemelo no espera respuestas hoy; espera que los mensajes salgan bien escritos y desde el remitente correcto. El trabajo laboral de Grupo GFT no está en esta foto, así que sus horas son estimación.",
+ meters:[["Carga del día",70,"","Trabajo + seguimientos (estimado)"],["Probabilidad de respuesta",20,"hot","Semana de Navidad, canal frío"],["Avance NeoLabs",55,"","Seguimientos de día 7 en marcha"]],
+ events:[
+  ["07:30","Podcast y briefing","Rutina intacta: episodio a las 07:30 y briefing a las 08:47. Si un prospecto respondió el fin de semana, aparecerá aquí primero.","Rutina real","good"],
+  ["09:00","Jornada laboral (estimación)","Tu calendario de Grupo GFT no está conectado a esta foto. El gemelo reserva el bloque pero no inventa reuniones.","Pendiente conectar","risk"],
+  ["13:30","Inglés en las gafas","Microdosis de mañana, lectura rápida. En días de carga, es tu pausa cognitiva más barata.","Rutina real",""],
+  ["18:00","Seguimientos de día 7, primera tanda","A los contactos cuyo día 7 cae hoy. Breves, humanos, con la demo de 15 minutos como única petición. Desde hola@neolabs.me si creaste el alias el domingo.","Compromiso real","risk"],
+  ["19:30","Chino en las gafas","Segunda microdosis. El banco de 161 entradas evita repeticiones durante semanas.","Rutina real",""],
+  ["21:00","Preparar el martes","Mañana: cine del colegio a las 10:00 y cierre del plazo de fotos de Navidad. Déjalo pedido esta noche y el martes amanece limpio.","Anticipación","good"]]},
+{tag:"Martes 22 · día de familia",title:"Cine en inglés con el colegio y un plazo que cierra.",
+ text:"Salida a las 10:00, sesión a las 11:00 en Cine El Ferial de Parla, ya autorizado y en tu calendario tras el mensaje de Rebeca Belejo. Es el día más familiar de la semana y también el último para pedir las fotografías de Navidad (plazo del 15 al 22). El gemelo protege la mañana y concentra NeoLabs en la tarde.",
+ meters:[["Carga del día",58,"","Mañana familiar, tarde de trabajo"],["Riesgo de olvido",45,"warn","Fotos de Navidad: hoy cierra el plazo"],["Avance NeoLabs",40,"","Seguimientos de día 7, segunda tanda"]],
+ events:[
+  ["07:30","Podcast «La Mesa de NeoLabs»","Como cada día. Hoy el gemelo sugiere escucharlo camino del cine, no antes.","Rutina real",""],
+  ["08:47","Briefing de Gmail","Atención a comunicaciones del Colegio Aquila: son frecuentes y sensibles al tiempo, aunque el festival ya quedó cerrado por decisión tuya.","Rutina real",""],
+  ["10:00","Salida al cine en inglés","Excursión del colegio: salida 10:00, sesión 11:00 en Cine El Ferial de Parla, hasta las 13:00 en tu calendario. Autorizado el 18 de diciembre.","Calendario real","good"],
+  ["13:30","Última llamada: fotos de Navidad","El plazo de petición cierra hoy, 22 de diciembre. Si no están pedidas, es ahora o nunca.","Plazo real","hot"],
+  ["17:00","Seguimientos de día 7, segunda tanda","Continúan los toques a prospectos. Mañana es el balance final: hoy solo se envía, no se juzga.","Compromiso real",""],
+  ["19:00","Preparar la conversación con Adri","Mañana decides cuota plana, catálogo de mayo y plan 2027. Repasa la propuesta híbrida del equipo y tu cifra mínima.","Anticipación","risk"],
+  ["21:30","Repaso de idiomas","Cierre del día con la tercera microdosis. Mañana es el día grande de la semana.","Rutina real",""]]},
+{tag:"Miércoles 23 · día de decisiones",title:"El día que decide el trimestre: Adri, balance y Hark Pro.",
+ text:"Tres cosas convergen: la conversación con Adri sobre la cuota de 2.000 €/mes y el plan 2027, el balance final de la tanda 1 de NeoLabs (15 emails, cero respuestas a día 18) y la activación de tu cuenta de Hark Pro. Es el día de mayor palanca de la semana: lo que decidas hoy marca enero.",
+ meters:[["Carga del día",84,"warn","Tres frentes con decisión"],["Peso de las decisiones",92,"hot","Cuota, plan 2027 y balance comercial"],["Avance NeoLabs",75,"","Día de cerrar, no de enviar"]],
+ events:[
+  ["07:30","Podcast y briefing","Rutina de mañana. El gemelo añade hoy una línea: tu postura para Adri, en una frase, antes de cualquier noticia.","Rutina real",""],
+  ["09:00","Se activa tu cuenta de Hark Pro","Pediste recordatorio hoy para valorar unir su agente al equipo Neo + Zeus. Decisión pequeña, pero no la dejes pasar sin mirarla.","Recordatorio tuyo",""],
+  ["11:00","Balance final de la tanda 1","15 emails, seguimientos de día 3 y de día 7 enviados, incluido SIS Inmobiliaria. Lectura honesta: oferta, canal o fechas. De aquí sale la tanda 2 de enero.","Compromiso real","risk"],
+  ["13:00","Conversación con Adri","Cuota plana de 2.000 €/mes frente a proyectos, catálogo de mayo y plan 2027, agentes expertos por sector empezando por abogados. Lleva tu cifra mínima decidida.","Compromiso real","hot"],
+  ["17:00","Chino en las gafas y aire","Después de decidir, pausa. Tu patrón nocturno de iteración no necesita combustible hoy.","Rutina real","good"],
+  ["19:00","Escribir lo decidido","Tres líneas en tu memoria: qué se acordó con Adri, qué aprendió la tanda 1 y qué pasa con Hark Pro. Tu yo de enero te lo agradecerá.","Propuesta","good"],
+  ["21:30","Repaso y cierre de semana","Última microdosis. Mañana es Nochebuena: el gemelo baja el ritmo y protege a la familia.","Rutina real",""]]}
+];
+
+var SCEN=[
+{big:"Un sí el lunes vale más que diez emails nuevos.",
+ p:"Con cero respuestas en 15 envíos, la primera respuesta valida el canal entero. Tu kit ya está cerrado: agente de WhatsApp para pymes 990 € + 149 €/mes, pago 50/50, activación en 7–10 días laborables y demo de 15 minutos. El gemelo prepararía la demo esa misma tarde y dejaría la propuesta lista en 24 horas. Lo que no puede simular: quién responde ni con qué presupuesto. Eso no está en tus datos."},
+{big:"24.000 €/año de suelo, a cambio de tu agenda.",
+ p:"La cuota plana te acerca al objetivo de 1.000 €/mes con creces, pero concentra el riesgo en un solo cliente y exige despejar antes la cláusula de exclusividad de Grupo GFT. La propuesta híbrida del equipo — proyecto como puerta, cuota cerrada como destino — mantiene la puerta abierta a otros clientes. El gemelo recomienda llevar a Adri el híbrido con cifra de cuota ya pensada, no aceptar la plana en caliente."},
+{big:"Cero respuestas no es cero información.",
+ p:"15 emails corporativos verificados, sin rebotes y sin respuestas, en diciembre: el canal llegó, el momento no ayudó. El balance del miércoles debería cambiar una sola variable en enero — remitente con alias propio, asunto, o sector — para saber qué funcionó. Tu objetivo de 1.000 €/mes no depende de esta tanda; depende de no repetirla igual."},
+{big:"Revisar siete apps sin tocar NeoLabs cuesta un lunes.",
+ p:"Tu patrón de iteración en caliente hará que cada revisión genere correcciones, y las correcciones, otra revisión. Si el domingo se va entero en eso, los seguimientos de día 7 saldrán el lunes sin preparar y desde el remitente equivocado. El gemelo propone: revisión con temporizador por app y 45 minutos finales para NeoLabs. El domingo sigue siendo tuyo; solo cambia el orden."}
+];
+
+/* ============ render ============ */
+var cur=0;
+function fmt(m){var h=Math.floor(m/60),mm=m%60;return (h<10?"0":"")+h+":"+(mm<10?"0":"")+mm}
+function toMin(s){var p=s.split(":");return +p[0]*60+ +p[1]}
+function renderDay(i){
+  cur=i;var d=DAYS[i];
+  document.querySelectorAll(".day").forEach(function(b,j){b.setAttribute("aria-selected",j===i?"true":"false")});
+  document.getElementById("vTag").textContent="Veredicto del gemelo · "+d.tag;
+  document.getElementById("vTitle").textContent=d.title;
+  document.getElementById("vText").textContent=d.text;
+  document.getElementById("meters").innerHTML=d.meters.map(function(m){
+    return '<div class="meter"><div class="ml"><span>'+m[0]+'</span><b>'+m[1]+' / 100</b></div><div class="bar '+m[2]+'"><i style="width:'+m[1]+'%"></i></div><small>'+m[3]+' · estimación razonada</small></div>';
+  }).join("");
+  document.getElementById("timeline").innerHTML=d.events.map(function(e){
+    return '<article class="ev '+e[4]+'" data-min="'+toMin(e[0])+'"><span class="t">'+e[0]+'</span><span class="dot"></span><div><h4>'+e[1]+'</h4><p>'+e[2]+'</p></div><span class="src">'+e[3]+'</span></article>';
+  }).join("");
+  scrub(+document.getElementById("timeRange").value);
+}
+function scrub(m){
+  var r=document.getElementById("timeRange");
+  document.getElementById("clock").textContent=fmt(m);
+  r.style.setProperty("--fill",((m-360)/(1380-360)*100)+"%");
+  var evs=document.querySelectorAll(".ev"),nowEl=null;
+  evs.forEach(function(el){
+    var t=+el.dataset.min;
+    el.classList.toggle("past",t<m-45);
+    el.classList.remove("now");
+    if(t<=m)nowEl=el;
+  });
+  if(nowEl){nowEl.classList.add("now");nowEl.classList.remove("past");
+    document.getElementById("phase").textContent="Ahora en la simulación · "+nowEl.querySelector("h4").textContent;
+  }else{document.getElementById("phase").textContent="Antes de que empiece el día";}
+}
+document.querySelectorAll(".day").forEach(function(b){b.addEventListener("click",function(){renderDay(+b.dataset.day)})});
+document.getElementById("timeRange").addEventListener("input",function(e){scrub(+e.target.value)});
+document.querySelectorAll("#scenBtns button").forEach(function(b){
+  b.addEventListener("click",function(){
+    var on=b.getAttribute("aria-pressed")==="true";
+    document.querySelectorAll("#scenBtns button").forEach(function(x){x.setAttribute("aria-pressed","false")});
+    var out=document.getElementById("scenOut");
+    if(on){out.className="scen-out";out.innerHTML="";return}
+    b.setAttribute("aria-pressed","true");
+    var s=SCEN[+b.dataset.s];
+    out.innerHTML='<div class="big">'+s.big+'</div><p>'+s.p+'</p>';
+    out.className="scen-out on";
+  });
+});
+renderDay(0);
+
+/* ============ gemelo de partículas (cabeza genérica + órbitas) ============ */
+(function(){
+  var cv=document.getElementById("twin"),ctx=cv.getContext("2d");
+  var W,H,DPR=Math.min(window.devicePixelRatio||1,2),pts=[],rings=[],t=0;
+  var reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function build(){
+    W=cv.clientWidth;H=cv.clientHeight;
+    cv.width=W*DPR;cv.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0);
+    pts=[];rings=[];
+    /* cabeza genérica: elipsoide con cara modelada (frente, cuencas, nariz, labios) */
+    var N=W<700?900:1700;
+    for(var i=0;i<N;i++){
+      var u=Math.random()*Math.PI*2, v=Math.acos(2*Math.random()-1);
+      var x=Math.sin(v)*Math.cos(u), y=Math.cos(v), z=Math.sin(v)*Math.sin(u);
+      var rx=.78, ry=1.05, rz=.86;
+      var px=x*rx, py=y*ry, pz=z*rz;
+      if(pz>0){ /* rasgos suaves en el frente */
+        var nose=Math.exp(-(Math.pow(px/.13,2)+Math.pow((py+.02)/.3,2)))*.16;
+        var brow=Math.exp(-(Math.pow(px/.5,2)+Math.pow((py-.34)/.12,2)))*.05;
+        var eyes=Math.exp(-(Math.pow((Math.abs(px)-.3)/.16,2)+Math.pow((py-.2)/.13,2)))*-.07;
+        var lips=Math.exp(-(Math.pow(px/.24,2)+Math.pow((py+.48)/.1,2)))*.06;
+        var chin=Math.exp(-(Math.pow(px/.3,2)+Math.pow((py+.82)/.16,2)))*.05;
+        pz+=nose+brow+eyes+lips+chin;
+      }
+      if(py<-.55)px*=1-(-.55-py)*.55; /* mandíbula que se cierra, sin cuello */
+      pts.push({x:px,y:py,z:pz,s:Math.random()});
+    }
+    for(var r=0;r<3;r++)rings.push({rad:1.45+r*.34,tilt:.5+r*.28,speed:.12+r*.05,off:r*2.1});
+  }
+  function frame(){
+    t+=reduced?0:.0035;
+    ctx.clearRect(0,0,W,H);
+    var mob=W<860;
+    var cx=mob?W*.86:W*.76, cy=mob?H*.30:H*.46, R=Math.min(W,H)*(mob?.26:.42);
+    var rot=t, cosr=Math.cos(rot), sinr=Math.sin(rot);
+    /* órbitas */
+    rings.forEach(function(rg){
+      ctx.beginPath();
+      for(var a=0;a<=Math.PI*2+.1;a+=.06){
+        var x=Math.cos(a)*rg.rad, z=Math.sin(a)*rg.rad;
+        var y=z*Math.sin(rg.tilt); z=z*Math.cos(rg.tilt);
+        var xr=x*cosr+z*sinr, zr=-x*sinr+z*cosr;
+        var sc=R/(2.6-zr*.55);
+        var sx=cx+xr*sc, sy=cy+y*sc;
+        a===0?ctx.moveTo(sx,sy):ctx.lineTo(sx,sy);
+      }
+      ctx.strokeStyle="rgba(126,232,199,.13)";ctx.lineWidth=1;ctx.stroke();
+      var a2=t*rg.speed*6+rg.off;
+      var x2=Math.cos(a2)*rg.rad, z2=Math.sin(a2)*rg.rad, y2=z2*Math.sin(rg.tilt); z2*=Math.cos(rg.tilt);
+      var xr2=x2*cosr+z2*sinr, zr2=-x2*sinr+z2*cosr, sc2=R/(2.6-zr2*.55);
+      ctx.beginPath();ctx.arc(cx+xr2*sc2,cy+y2*sc2,2.4,0,7);
+      ctx.fillStyle="rgba(126,232,199,.9)";ctx.fill();
+    });
+    /* puntos de la cabeza, ordenados por profundidad */
+    var proj=pts.map(function(p){
+      var xr=p.x*cosr+p.z*sinr, zr=-p.x*sinr+p.z*cosr;
+      var sc=R/(2.6-zr*.55);
+      return {sx:cx+xr*sc,sy:cy+p.y*sc,z:zr,s:p.s};
+    }).sort(function(a,b){return a.z-b.z});
+    proj.forEach(function(p){
+      var d=(p.z+1)/2, al=.08+d*.75;
+      ctx.beginPath();
+      ctx.arc(p.sx,p.sy,.6+d*1.5,0,7);
+      ctx.fillStyle=p.s>.93?"rgba(126,232,199,"+al+")":"rgba(235,242,240,"+(al*.85)+")";
+      ctx.fill();
+    });
+    /* núcleo: el cerebro que late */
+    var pulse=1+Math.sin(t*14)*.08;
+    var g=ctx.createRadialGradient(cx,cy-R*.18,0,cx,cy-R*.18,R*.5*pulse);
+    g.addColorStop(0,"rgba(126,232,199,.20)");g.addColorStop(1,"rgba(126,232,199,0)");
+    ctx.fillStyle=g;ctx.beginPath();ctx.arc(cx,cy-R*.18,R*.5*pulse,0,7);ctx.fill();
+    if(!reduced)requestAnimationFrame(frame);
+  }
+  build();frame();
+  var rz;window.addEventListener("resize",function(){clearTimeout(rz);rz=setTimeout(function(){build();if(reduced)frame()},180)});
+})();
+</script>
+<a href="../" id="neo-volver" style="position:fixed;left:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:2147483647;font:600 12px/1 -apple-system,system-ui,sans-serif;color:#e8f6ff;background:rgba(10,14,24,.78);border:1px solid rgba(120,220,255,.45);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);padding:10px 14px;border-radius:999px;text-decoration:none;letter-spacing:.1em">&#8592; APPS</a></body>
+</html>

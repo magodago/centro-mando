@@ -1,0 +1,440 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>Entrenador de vida</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;800;900&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a0a0a; --panel:#111110; --panel2:#161615; --ink:#f4f2ec; --mut:#a7a49b; --dim:#6f6d66;
+  --line:#2a2a28; --green:#2fe07f; --amber:#ffb224; --red:#ff5c47; --blue:#5cc8ff;
+  --mono:"IBM Plex Mono",ui-monospace,monospace; --sans:"Libre Franklin",system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.55;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));-webkit-font-smoothing:antialiased}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+button{font-family:inherit;cursor:pointer;min-height:40px}
+::selection{background:var(--green);color:#000}
+
+/* ---------- HERO ---------- */
+.hero{padding:56px 0 0;border-bottom:1px solid var(--line)}
+.kicker{font-family:var(--mono);font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--green);display:flex;align-items:center;gap:10px}
+.kicker::before{content:"";width:26px;height:2px;background:var(--green)}
+h1{font-size:clamp(52px,11vw,124px);line-height:.92;font-weight:900;letter-spacing:-.02em;text-transform:uppercase;margin:18px 0 6px}
+h1 .outline{color:transparent;-webkit-text-stroke:2px var(--ink)}
+.lede{font-size:clamp(17px,2.4vw,21px);color:var(--mut);max-width:640px;margin:14px 0 30px}
+.lede b{color:var(--ink);font-weight:600}
+.pulse{width:100%;height:74px;display:block}
+.hero-stats{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);margin-top:6px}
+.hstat{padding:20px 18px 24px;border-left:1px solid var(--line)}
+.hstat:first-child{border-left:none;padding-left:0}
+.hstat .n{font-size:clamp(30px,5vw,48px);font-weight:900;letter-spacing:-.02em;line-height:1}
+.hstat .n em{font-style:normal;color:var(--green)}
+.hstat .l{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);margin-top:8px;line-height:1.5}
+
+/* ---------- SECTIONS ---------- */
+section{padding:64px 0 8px}
+.sec-head{display:flex;align-items:baseline;gap:16px;border-bottom:2px solid var(--ink);padding-bottom:14px;margin-bottom:8px;flex-wrap:wrap}
+.sec-num{font-family:var(--mono);color:var(--green);font-size:14px;font-weight:600}
+h2{font-size:clamp(30px,5.4vw,52px);font-weight:900;text-transform:uppercase;letter-spacing:-.015em;line-height:1}
+.sec-note{color:var(--mut);max-width:720px;margin:16px 0 28px;font-size:16px}
+.sec-note b{color:var(--ink)}
+
+/* verdict */
+.verdict{display:grid;grid-template-columns:repeat(2,1fr);gap:1px;background:var(--line);border:1px solid var(--line)}
+.vcard{background:var(--panel);padding:26px}
+.vcard .tag{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim)}
+.vcard .big{font-size:clamp(34px,5vw,50px);font-weight:900;line-height:1;margin:12px 0 10px;letter-spacing:-.02em}
+.vcard .big .u{font-size:.45em;color:var(--mut);font-weight:600}
+.vcard p{color:var(--mut);font-size:15px}
+.vcard p b{color:var(--ink)}
+.vcard.warn .big{color:var(--amber)} .vcard.good .big{color:var(--green)} .vcard.cool .big{color:var(--blue)}
+
+/* bars */
+.bars{display:flex;flex-direction:column}
+.bar-row{display:grid;grid-template-columns:150px 1fr 92px;align-items:center;gap:14px;padding:7px 10px;margin:0 -10px;background:none;border:none;color:var(--ink);text-align:left;width:calc(100% + 20px)}
+.bar-row:hover,.bar-row.sel{background:var(--panel2)}
+.bar-row .bl{font-weight:600;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar-track{height:22px;background:#1c1c1b;position:relative}
+.bar-fill{height:100%;background:var(--ink);transition:width .7s cubic-bezier(.2,.8,.2,1)}
+.bar-row.sel .bar-fill{background:var(--green)}
+.bar-row .bv{font-family:var(--mono);font-size:13px;color:var(--mut);text-align:right}
+.bar-row .bv b{color:var(--ink)}
+.detail{border:1px solid var(--green);background:var(--panel);padding:22px 24px;margin-top:20px;display:grid;grid-template-columns:1.4fr repeat(3,1fr);gap:20px;align-items:center}
+.detail h3{font-size:26px;font-weight:900;text-transform:uppercase}
+.detail p{color:var(--mut);font-size:14px;margin-top:4px}
+.dstat .n{font-size:30px;font-weight:900}
+.dstat .l{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);margin-top:2px;line-height:1.5}
+
+/* toggle */
+.toggle{display:inline-flex;border:1px solid var(--line);margin-bottom:26px;flex-wrap:wrap}
+.toggle button{background:none;border:none;border-right:1px solid var(--line);color:var(--mut);padding:10px 18px;font-family:var(--mono);font-size:12.5px;letter-spacing:.08em;text-transform:uppercase}
+.toggle button:last-child{border-right:none}
+.toggle button.on{background:var(--ink);color:#000;font-weight:600}
+
+/* weekday chart */
+.wd-chart{display:grid;grid-template-columns:repeat(7,1fr);gap:10px;align-items:end;height:300px;border-bottom:2px solid var(--line);padding-top:34px}
+.wd-col{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:0}
+.wd-val{font-family:var(--mono);font-size:14px;font-weight:600;margin-bottom:8px}
+.wd-bar{width:100%;max-width:84px;background:var(--ink);transition:height .6s cubic-bezier(.2,.8,.2,1);min-height:3px}
+.wd-bar.hot{background:var(--amber)} .wd-bar.calm{background:var(--green)}
+.wd-labels{display:grid;grid-template-columns:repeat(7,1fr);gap:10px;margin-top:12px}
+.wd-lab{text-align:center;font-family:var(--mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--mut)}
+.wd-lab small{display:block;color:var(--dim);font-size:10.5px;margin-top:3px;letter-spacing:0;text-transform:none}
+.chart-read{margin-top:24px;font-size:17px;max-width:760px}
+.chart-read b{color:var(--green)}
+
+/* months */
+.mo-chart{display:grid;grid-template-columns:repeat(21,minmax(0,1fr));gap:4px;align-items:end;height:220px;border-bottom:2px solid var(--line);padding-top:30px}
+.mo-col{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;background:none;border:none;padding:0;min-height:0}
+.mo-bar{width:100%;background:#3d3d3a;transition:height .5s;min-height:2px}
+.mo-col:hover .mo-bar,.mo-col.sel .mo-bar{background:var(--green)}
+.mo-col.empty .mo-bar{background:repeating-linear-gradient(45deg,#262625 0 3px,transparent 3px 6px);height:14px!important}
+.mo-labels{display:grid;grid-template-columns:repeat(21,minmax(0,1fr));overflow:hidden;gap:4px;margin-top:10px}
+.mo-lab{font-family:var(--mono);font-size:9.5px;min-width:0;overflow:hidden;color:var(--dim);text-align:center;writing-mode:vertical-rl;transform:rotate(180deg);height:44px;margin:0 auto}
+.mo-read{font-family:var(--mono);font-size:14px;color:var(--mut);margin-top:18px;min-height:24px}
+.mo-read b{color:var(--ink)}
+
+/* words */
+.cloud{display:flex;flex-wrap:wrap;gap:8px 22px;align-items:baseline;padding:10px 0 4px}
+.cloud span{font-weight:800;letter-spacing:-.01em;line-height:1.15}
+.cloud span i{font-style:normal;font-family:var(--mono);font-weight:400;font-size:11px;color:var(--dim);vertical-align:super;margin-left:4px}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:48px}
+h3.sub{font-family:var(--mono);font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--green);margin-bottom:16px}
+.term-row{display:grid;grid-template-columns:1fr auto;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);align-items:baseline}
+.term-row .t{font-size:16px;font-weight:600}
+.term-row .c{font-family:var(--mono);color:var(--amber);font-weight:600}
+.term-bar{grid-column:1/-1;height:5px;background:#1c1c1b}
+.term-bar i{display:block;height:100%;background:var(--amber)}
+
+/* people */
+.people{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line)}
+.person{background:var(--panel);padding:18px 16px;min-width:0;display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.person .nm{font-weight:700;font-size:16px;overflow-wrap:anywhere}
+.person .ct{font-family:var(--mono);white-space:nowrap;color:var(--green);font-weight:600}
+.person .ct small{color:var(--dim);font-weight:400}
+
+/* plan */
+.plan-days{display:grid;grid-template-columns:repeat(7,1fr);gap:1px;background:var(--line);border:1px solid var(--line)}
+.plan-days button{background:var(--panel);border:none;color:var(--mut);padding:14px 4px;font-family:var(--mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase}
+.plan-days button.on{background:var(--green);color:#000;font-weight:600}
+.plan-card{border:1px solid var(--line);border-top:none;background:var(--panel);padding:28px;display:grid;grid-template-columns:1.5fr 1fr;gap:32px}
+.plan-card h3{font-size:clamp(24px,4vw,34px);font-weight:900;text-transform:uppercase;line-height:1.05}
+.plan-card .why{color:var(--mut);margin-top:10px;font-size:15.5px}
+.plan-card .why b{color:var(--ink)}
+.mission{border-left:3px solid var(--green);padding-left:18px}
+.mission .tag{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--green)}
+.mission p{font-size:17px;font-weight:600;margin-top:8px;line-height:1.45}
+
+/* method */
+.method{border:1px solid var(--line);background:var(--panel);padding:28px;margin-bottom:70px}
+.method h3{font-size:20px;font-weight:900;text-transform:uppercase;margin-bottom:14px}
+.method ul{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:14px 36px}
+.method li{color:var(--mut);font-size:14.5px;padding-left:20px;position:relative}
+.method li::before{content:"—";position:absolute;left:0;color:var(--green)}
+.method li b{color:var(--ink)}
+footer{border-top:1px solid var(--line);padding:26px 0 40px;font-family:var(--mono);font-size:12px;color:var(--dim);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+
+@media(max-width:760px){
+  .hero{padding-top:38px}
+  .hero-stats{grid-template-columns:1fr 1fr}
+  .hstat{border-left:none;padding-left:0;border-top:1px solid var(--line)}
+  .hstat:nth-child(-n+2){border-top:none}
+  .verdict,.two-col,.plan-card{grid-template-columns:1fr}
+  .detail{grid-template-columns:1fr 1fr}
+  .detail>div:first-child{grid-column:1/-1}
+  .bar-row{grid-template-columns:104px 1fr 74px;gap:10px}
+  .bar-row .bl{font-size:13.5px}
+  .people{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .method ul{grid-template-columns:1fr}
+  .wd-chart{height:240px;gap:6px}
+  .wd-val{font-size:12px}
+  .plan-days button{font-size:10.5px;padding:14px 2px}
+  section{padding-top:48px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="hero">
+  <p class="kicker">Entrenador de vida · datos de tus recuerdos</p>
+  <h1>Tu mente,<br><span class="outline">medida.</span></h1>
+  <p class="lede">He analizado tus <b>1.263 recuerdos de OMI</b> —títulos, resúmenes, categoría y fecha— para entrenarte con lo que tu cabeza repite, cuándo se tensa y cuándo respira. Sin inventar ni una métrica de salud: <b>cada número de esta página se puede recalcular</b> y el método está al final.</p>
+  <svg class="pulse" id="pulse" viewBox="0 0 1080 74" preserveAspectRatio="none" aria-hidden="true"></svg>
+  <div class="hero-stats">
+    <div class="hstat"><div class="n">1.263</div><div class="l">Recuerdos analizados<br>21 ene 2025 – 21 sep 2026</div></div>
+    <div class="hstat"><div class="n">123<em>/609</em></div><div class="l">Días con captura de OMI<br>sobre el periodo total</div></div>
+    <div class="hstat"><div class="n">31</div><div class="l">Temas distintos<br>diversidad alta: 4,15 bits</div></div>
+    <div class="hstat"><div class="n">9</div><div class="l">Recuerdos en un día típico<br>mediana por día con captura</div></div>
+  </div>
+</header>
+
+<section>
+  <div class="sec-head"><span class="sec-num">01</span><h2>El veredicto</h2></div>
+  <p class="sec-note">Cuatro lecturas que salen directas de los datos. La tensión se mide con un léxico cerrado de 20 raíces (<i>problema, preocupación, pendiente, frustración, riesgo…</i>) buscadas en título y resumen: es una <b>señal léxica en los resúmenes de OMI</b>, no tu pulso ni tu estado clínico.</p>
+  <div class="verdict">
+    <div class="vcard warn"><div class="tag">Tu día de fricción</div><div class="big">Martes <span class="u">35% tensión</span></div>
+      <p>El martes concentra la mayor proporción de recuerdos con señal de tensión (<b>35%</b>, frente al 13% del domingo). No es que hables más: es que lo que queda registrado suena a problema, pendiente y plazo.</p></div>
+    <div class="vcard good"><div class="tag">Tu válvula de escape</div><div class="big">Ocio <span class="u">8% tensión</span></div>
+      <p>De los temas grandes, el ocio es el que menos tensión arrastra (<b>8 de 104 recuerdos</b>). Trabajo y finanzas rondan el <b>37–38%</b>. Tu cabeza no se relaja sola: se relaja cuando hay juego.</p></div>
+    <div class="vcard"><div class="tag">Dónde vive tu cabeza</div><div class="big">50,1% <span class="u">en 5 temas</span></div>
+      <p>Personal, Trabajo, Familia, Tecnología y Ocio suman <b>633 de 1.263</b> recuerdos. El bloque cercano —Personal, Familia y Social: <b>373</b>— pesa más que todo el bloque profesional junto —Trabajo, Negocios, Emprendimiento, Finanzas y Legal: <b>271</b>—.</p></div>
+    <div class="vcard cool"><div class="tag">Fin de semana denso y ligero</div><div class="big">11,9 <span class="u">recuerdos/día</span></div>
+      <p>Sábado y domingo son tus días con más recuerdos por día de captura (<b>11,8 y 11,9</b>) y a la vez los de menor tensión. Vives más y te preocupas menos: la combinación a proteger.</p></div>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head"><span class="sec-num">02</span><h2>Temas dominantes</h2></div>
+  <p class="sec-note">Categoría que OMI asignó a cada recuerdo. Toca un tema para ver su profundidad (palabras medias del resumen) y su carga de tensión. Los 12 primeros; el resto suma 212 recuerdos repartidos en 19 temas.</p>
+  <div class="bars" id="catBars"></div>
+  <div class="detail" id="catDetail" aria-live="polite"></div>
+</section>
+
+<section>
+  <div class="sec-head"><span class="sec-num">03</span><h2>Energía por día</h2></div>
+  <p class="sec-note">No hay sensores de energía en tus datos, así que uso tres proxies honestos y etiquetados. <b>Densidad</b>: recuerdos por día con captura. <b>Tensión</b>: % con señal léxica de tensión. <b>Profundidad</b>: palabras medias por resumen. Ojo: cada día de la semana tiene entre 14 y 22 días de captura, así que son patrones, no leyes.</p>
+  <div class="toggle" id="wdToggle" role="tablist">
+    <button data-m="perDay" class="on">Densidad</button>
+    <button data-m="stressPct">Tensión</button>
+    <button data-m="avgWords">Profundidad</button>
+  </div>
+  <div class="wd-chart" id="wdChart"></div>
+  <div class="wd-labels" id="wdLabels"></div>
+  <p class="chart-read" id="wdRead"></p>
+</section>
+
+<section>
+  <div class="sec-head"><span class="sec-num">04</span><h2>Tu cabeza mes a mes</h2></div>
+  <p class="sec-note">Recuerdos por mes. Las barras rayadas son meses <b>sin captura</b> (diciembre 2025 y enero, marzo y abril de 2026): no significa que no pasara nada, significa que OMI no registró. Julio de 2025 fue tu mes más denso: 242 recuerdos en solo 10 días de captura.</p>
+  <div class="mo-chart" id="moChart"></div>
+  <div class="mo-labels" id="moLabels"></div>
+  <p class="mo-read" id="moRead">Toca un mes para ver el detalle.</p>
+</section>
+
+<section>
+  <div class="sec-head"><span class="sec-num">05</span><h2>Palabras que repites</h2></div>
+  <p class="sec-note">Frecuencia en títulos y resúmenes, sin palabras vacías ni la muletilla de OMI («se discuten», «participantes»…). Importante: son <b>las palabras de los resúmenes que genera OMI</b>, no una transcripción literal tuya. Aun así, el mapa temático es tuyo: juego, viaje, comida, trabajo, compras, Madrid.</p>
+  <div class="cloud" id="cloud"></div>
+  <div class="two-col" style="margin-top:44px">
+    <div>
+      <h3 class="sub">Bajo tensión, hablas de…</h3>
+      <p style="color:var(--mut);font-size:15px;margin-bottom:18px">Palabras que más acompañan a los <b style="color:var(--ink)">289 recuerdos con señal de tensión</b> (22,9% del total). El trabajo lidera con diferencia; después, tareas y viajes.</p>
+      <div class="cloud" id="stressCloud"></div>
+    </div>
+    <div>
+      <h3 class="sub">El léxico de tensión, contado</h3>
+      <div id="terms"></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head"><span class="sec-num">06</span><h2>Quién aparece</h2></div>
+  <p class="sec-note">Menciones reales detectadas en tus resúmenes (las mismas del modo Personas de tu Segundo cerebro). Los roles —amigos, madre, hermana— aparecen más que cualquier nombre propio: tu vida registrada es muy de círculo cercano.</p>
+  <div class="people" id="people"></div>
+</section>
+
+<section>
+  <div class="sec-head"><span class="sec-num">07</span><h2>Tu memoria persistente</h2></div>
+  <p class="sec-note">La otra fuente: las <b>78 neuronas curadas</b> de tu memoria con Zeus y Neo, con 226 conexiones entre ellas. No es lo que viviste día a día —eso es OMI—, es lo que decidimos guardar como importante. Y lo que guardas dice mucho: herramientas y vida empatan en cabeza.</p>
+  <div class="people">
+    <div class="person"><span class="nm">Herramientas</span><span class="ct">15 <small>núcleos</small></span></div>
+    <div class="person"><span class="nm">Vida</span><span class="ct">15 <small>núcleos</small></span></div>
+    <div class="person"><span class="nm">Juegos</span><span class="ct">14 <small>núcleos</small></span></div>
+    <div class="person"><span class="nm">NeoLabs</span><span class="ct">11 <small>núcleos</small></span></div>
+    <div class="person"><span class="nm">Fechas</span><span class="ct">8 <small>núcleos</small></span></div>
+    <div class="person"><span class="nm">Agentes</span><span class="ct">7 <small>núcleos</small></span></div>
+  </div>
+  <p class="chart-read">Los nodos más conectados de tu memoria: <b>NeoLabs (29 conexiones)</b>, JUEGOS.rpk (24) y Zeus (21), solo por detrás de ti mismo (31). Tu proyecto, tus juegos y tu equipo de agentes son los tres ejes que tu memoria organiza alrededor.</p>
+</section>
+
+<section>
+  <div class="sec-head"><span class="sec-num">08</span><h2>Plan de entrenador</h2></div>
+  <p class="sec-note">Una misión por día, derivada de tus propios patrones —no de un libro de autoayuda—. Elige el día y mira qué te toca proteger.</p>
+  <div class="plan-days" id="planDays"></div>
+  <div class="plan-card" id="planCard" aria-live="polite"></div>
+</section>
+
+<section>
+  <div class="method">
+    <h3>Método y límites — léelo antes de creerme</h3>
+    <ul>
+      <li><b>Fuentes:</b> los 1.263 recuerdos OMI de tu Segundo cerebro (título, resumen, categoría, fecha; 21 ene 2025 – 21 sep 2026) y las 78 neuronas curadas de tu memoria persistente con sus 226 conexiones. Foto fija del 19 dic 2026; no se actualiza sola.</li>
+      <li><b>Captura irregular:</b> solo 123 de 609 días tienen recuerdos y hay meses enteros sin captura. Todo patrón puede reflejar cuándo llevabas OMI encima, no solo cómo vivías.</li>
+      <li><b>Tensión léxica:</b> 20 raíces (estrés, ansiedad, preocupación, urgente, presión, cansancio, miedo, conflicto, frustración, riesgo, retraso, pendiente, problema, difícil, complicado, error, fallo, deuda, plazo…) en título+resumen. 289 recuerdos (22,9%) contienen al menos una. No es un diagnóstico ni mide tu cuerpo.</li>
+      <li><b>Palabras:</b> conteo sobre resúmenes generados por OMI, sin stopwords ni muletillas del resumidor. «Discusión» se excluyó del léxico: en OMI significa simplemente conversación.</li>
+      <li><b>Energía:</b> no existe en los datos. Densidad, tensión y profundidad son proxies de actividad registrada, etiquetados como tales.</li>
+      <li><b>Sin hora:</b> la exportación solo trae fecha, así que no hay análisis por franjas del día. 42 recuerdos no tienen título.</li>
+    </ul>
+  </div>
+</section>
+
+<footer>
+  <span>ENTRENADOR DE VIDA · ESPACIO PRIVADO</span>
+  <span>1.263 RECUERDOS · FOTO DEL 19 DIC 2026</span>
+</footer>
+</div>
+
+<script>
+"use strict";
+var S = {"total": 1263, "activeDays": 123, "spanDays": 609, "from": "2025-01-21", "to": "2026-09-21", "notitle": 42, "cats": [{"label": "Personal", "n": 197, "pct": 15.6, "avgWords": 54, "stress": 43, "stressPct": 22}, {"label": "Trabajo", "n": 119, "pct": 9.4, "avgWords": 78, "stress": 44, "stressPct": 37}, {"label": "Familia", "n": 109, "pct": 8.6, "avgWords": 62, "stress": 30, "stressPct": 28}, {"label": "Tecnología", "n": 104, "pct": 8.2, "avgWords": 66, "stress": 22, "stressPct": 21}, {"label": "Ocio", "n": 104, "pct": 8.2, "avgWords": 53, "stress": 8, "stressPct": 8}, {"label": "Otros", "n": 79, "pct": 6.3, "avgWords": 23, "stress": 8, "stressPct": 10}, {"label": "Social", "n": 67, "pct": 5.3, "avgWords": 56, "stress": 9, "stressPct": 13}, {"label": "Viajes", "n": 65, "pct": 5.1, "avgWords": 61, "stress": 12, "stressPct": 18}, {"label": "Negocios", "n": 64, "pct": 5.1, "avgWords": 86, "stress": 17, "stressPct": 27}, {"label": "Salud", "n": 59, "pct": 4.7, "avgWords": 59, "stress": 19, "stressPct": 32}, {"label": "Finanzas", "n": 48, "pct": 3.8, "avgWords": 64, "stress": 18, "stressPct": 38}, {"label": "Educación", "n": 36, "pct": 2.9, "avgWords": 61, "stress": 14, "stressPct": 39}, {"label": "Diseño", "n": 32, "pct": 2.5, "avgWords": 50, "stress": 3, "stressPct": 9}, {"label": "Emprendimiento", "n": 28, "pct": 2.2, "avgWords": 74, "stress": 6, "stressPct": 21}, {"label": "Deporte", "n": 22, "pct": 1.7, "avgWords": 65, "stress": 4, "stressPct": 18}, {"label": "Política", "n": 20, "pct": 1.6, "avgWords": 73, "stress": 7, "stressPct": 35}, {"label": "Noticias", "n": 18, "pct": 1.4, "avgWords": 64, "stress": 3, "stressPct": 17}, {"label": "Real", "n": 15, "pct": 1.2, "avgWords": 69, "stress": 7, "stressPct": 47}, {"label": "Música", "n": 14, "pct": 1.1, "avgWords": 44, "stress": 0, "stressPct": 0}, {"label": "Legal", "n": 12, "pct": 1.0, "avgWords": 68, "stress": 5, "stressPct": 42}, {"label": "Filosofía", "n": 11, "pct": 0.9, "avgWords": 49, "stress": 1, "stressPct": 9}, {"label": "Ciencia", "n": 8, "pct": 0.6, "avgWords": 78, "stress": 0, "stressPct": 0}, {"label": "Economía", "n": 6, "pct": 0.5, "avgWords": 84, "stress": 4, "stressPct": 67}, {"label": "Psicología", "n": 4, "pct": 0.3, "avgWords": 72, "stress": 2, "stressPct": 50}, {"label": "Historia", "n": 4, "pct": 0.3, "avgWords": 46, "stress": 0, "stressPct": 0}, {"label": "Literatura", "n": 4, "pct": 0.3, "avgWords": 53, "stress": 0, "stressPct": 0}, {"label": "Tiempo", "n": 3, "pct": 0.2, "avgWords": 25, "stress": 0, "stressPct": 0}, {"label": "Medio ambiente", "n": 3, "pct": 0.2, "avgWords": 73, "stress": 1, "stressPct": 33}, {"label": "Inspiración", "n": 3, "pct": 0.2, "avgWords": 35, "stress": 0, "stressPct": 0}, {"label": "Crianza", "n": 3, "pct": 0.2, "avgWords": 53, "stress": 1, "stressPct": 33}, {"label": "Arquitectura", "n": 2, "pct": 0.2, "avgWords": 78, "stress": 1, "stressPct": 50}], "months": [{"key": "2025-01", "n": 114, "active": 10}, {"key": "2025-02", "n": 183, "active": 22}, {"key": "2025-03", "n": 166, "active": 25}, {"key": "2025-04", "n": 152, "active": 13}, {"key": "2025-05", "n": 86, "active": 11}, {"key": "2025-06", "n": 19, "active": 2}, {"key": "2025-07", "n": 242, "active": 10}, {"key": "2025-08", "n": 116, "active": 7}, {"key": "2025-09", "n": 6, "active": 3}, {"key": "2025-10", "n": 27, "active": 3}, {"key": "2025-11", "n": 17, "active": 1}, {"key": "2025-12", "n": 0, "active": 0}, {"key": "2026-01", "n": 0, "active": 0}, {"key": "2026-02", "n": 16, "active": 2}, {"key": "2026-03", "n": 0, "active": 0}, {"key": "2026-04", "n": 0, "active": 0}, {"key": "2026-05", "n": 25, "active": 3}, {"key": "2026-06", "n": 32, "active": 7}, {"key": "2026-07", "n": 3, "active": 1}, {"key": "2026-08", "n": 16, "active": 2}, {"key": "2026-09", "n": 43, "active": 1}], "weekdays": [{"label": "Lunes", "short": "Lun", "n": 146, "active": 16, "perDay": 9.1, "avgWords": 46, "stressPct": 23}, {"label": "Martes", "short": "Mar", "n": 165, "active": 17, "perDay": 9.7, "avgWords": 64, "stressPct": 35}, {"label": "Miércoles", "short": "Mié", "n": 239, "active": 22, "perDay": 10.9, "avgWords": 66, "stressPct": 19}, {"label": "Jueves", "short": "Jue", "n": 175, "active": 17, "perDay": 10.3, "avgWords": 65, "stressPct": 27}, {"label": "Viernes", "short": "Vie", "n": 148, "active": 18, "perDay": 8.2, "avgWords": 66, "stressPct": 30}, {"label": "Sábado", "short": "Sáb", "n": 224, "active": 19, "perDay": 11.8, "avgWords": 56, "stressPct": 17}, {"label": "Domingo", "short": "Dom", "n": 166, "active": 14, "perDay": 11.9, "avgWords": 58, "stressPct": 13}], "words": [{"w": "juego", "n": 133}, {"w": "viaje", "n": 117}, {"w": "comida", "n": 113}, {"w": "problemas", "n": 113}, {"w": "trabajo", "n": 110}, {"w": "compra", "n": 108}, {"w": "productos", "n": 104}, {"w": "madrid", "n": 91}, {"w": "experiencias", "n": 89}, {"w": "tareas", "n": 88}, {"w": "precios", "n": 88}, {"w": "compras", "n": 86}, {"w": "empresa", "n": 83}, {"w": "ropa", "n": 83}, {"w": "eventos", "n": 82}, {"w": "experiencia", "n": 82}, {"w": "creacion", "n": 80}, {"w": "lugar", "n": 78}, {"w": "tiempo", "n": 75}, {"w": "producto", "n": 75}, {"w": "personal", "n": 70}, {"w": "inteligencia", "n": 69}, {"w": "planes", "n": 69}, {"w": "artificial", "n": 67}, {"w": "espana", "n": 66}, {"w": "referencia", "n": 65}, {"w": "coche", "n": 64}, {"w": "casa", "n": 61}], "stressWords": [{"w": "trabajo", "n": 59}, {"w": "tareas", "n": 42}, {"w": "viaje", "n": 39}, {"w": "empresa", "n": 34}, {"w": "salud", "n": 32}, {"w": "comunicacion", "n": 31}, {"w": "laborales", "n": 27}, {"w": "familiares", "n": 25}, {"w": "laboral", "n": 23}, {"w": "tiempo", "n": 23}, {"w": "vacaciones", "n": 23}, {"w": "experiencias", "n": 23}, {"w": "personal", "n": 22}, {"w": "seguridad", "n": 22}, {"w": "experiencia", "n": 22}, {"w": "inteligencia", "n": 21}, {"w": "artificial", "n": 21}, {"w": "dinero", "n": 21}, {"w": "posibles", "n": 21}, {"w": "coche", "n": 21}], "terms": [{"label": "problema(s)", "n": 114}, {"label": "preocupación / preocupa", "n": 52}, {"label": "pendiente", "n": 23}, {"label": "frustración", "n": 22}, {"label": "riesgo", "n": 22}, {"label": "error", "n": 20}, {"label": "presión", "n": 16}, {"label": "estrés", "n": 13}, {"label": "urgente", "n": 12}, {"label": "cansancio", "n": 12}, {"label": "plazo", "n": 10}, {"label": "miedo", "n": 9}, {"label": "conflicto", "n": 9}], "stressTotal": 289, "stressPct": 22.9, "people": [{"label": "Amigos / amigas", "n": 29}, {"label": "David", "n": 28}, {"label": "Madre / mamá", "n": 18}, {"label": "Daniela", "n": 11}, {"label": "Hermana", "n": 10}, {"label": "Padre / papá", "n": 9}, {"label": "Hijas / hija", "n": 7}, {"label": "Gema", "n": 6}, {"label": "Néstor", "n": 6}, {"label": "Dani", "n": 6}, {"label": "Cristina", "n": 5}, {"label": "Noah", "n": 5}], "avgWords": 60, "medianPerDay": 9, "entropy": 4.15};
+function el(id){return document.getElementById(id)}
+function fmt(n){return n.toLocaleString("es-ES")}
+
+/* pulse: monthly rhythm as a heartbeat line */
+(function(){
+  var max=Math.max.apply(null,S.months.map(function(m){return m.n}));
+  var pts=S.months.map(function(m,i){
+    var x=(i/(S.months.length-1))*1080, y=66-(m.n/max)*56;
+    return x.toFixed(1)+","+y.toFixed(1);
+  }).join(" ");
+  el("pulse").innerHTML='<polyline points="'+pts+'" fill="none" stroke="#2fe07f" stroke-width="2.5" stroke-linejoin="round"/>'+
+    S.months.map(function(m,i){
+      if(m.n!==max)return "";
+      var x=(i/(S.months.length-1))*1080;
+      return '<circle cx="'+x+'" cy="10" r="4" fill="#2fe07f"/><text x="'+(x-6)+'" y="34" fill="#a7a49b" font-family="IBM Plex Mono" font-size="12" text-anchor="end">jul 2025 · 242</text>';
+    }).join("");
+})();
+
+/* categories */
+var catNotes={
+  "Personal":"Tu tema número uno: lo tuyo, sin etiqueta profesional ni familiar.",
+  "Trabajo":"Resúmenes largos (78 palabras de media): aquí se piensa en serio.",
+  "Familia":"El tercer pilar. Tensión moderada: 28% de los recuerdos.",
+  "Tecnología":"Tu territorio natural, con tensión por debajo de la media.",
+  "Ocio":"Tu válvula: la menor tensión de los temas grandes.",
+  "Otros":"Cajón de OMI, resúmenes muy cortos. Crece en 2026: consultas breves.",
+  "Social":"Gente y planes. Tensión baja: 13%.",
+  "Viajes":"Moverse te activa; algo de tensión logística (18%).",
+  "Negocios":"Los resúmenes más largos de todos: 86 palabras. Aquí hay dinero y decisiones.",
+  "Salud":"59 recuerdos, casi un tercio con señal de tensión (32%).",
+  "Finanzas":"Pocos recuerdos, mucha carga: 38% con tensión.",
+  "Educación":"El tema con más tensión proporcional de los 12 grandes: 39%."
+};
+var topCats=S.cats.slice(0,12), catMax=topCats[0].n;
+el("catBars").innerHTML=topCats.map(function(c,i){
+  return '<button class="bar-row" data-i="'+i+'" aria-label="'+c.label+'"><span class="bl">'+c.label+'</span>'+
+    '<span class="bar-track"><span class="bar-fill" style="display:block;width:'+(c.n/catMax*100)+'%"></span></span>'+
+    '<span class="bv"><b>'+fmt(c.n)+'</b> · '+String(c.pct).replace(".",",")+'%</span></button>';
+}).join("");
+function showCat(i){
+  var c=topCats[i];
+  Array.prototype.forEach.call(el("catBars").children,function(b,j){b.classList.toggle("sel",j===i)});
+  el("catDetail").innerHTML='<div><h3>'+c.label+'</h3><p>'+(catNotes[c.label]||"")+'</p></div>'+
+    '<div class="dstat"><div class="n">'+fmt(c.n)+'</div><div class="l">Recuerdos<br>'+String(c.pct).replace(".",",")+'% del total</div></div>'+
+    '<div class="dstat"><div class="n">'+c.avgWords+'</div><div class="l">Palabras medias<br>por resumen</div></div>'+
+    '<div class="dstat"><div class="n" style="color:'+(c.stressPct>=35?"var(--amber)":c.stressPct<=16?"var(--green)":"var(--ink)")+'">'+c.stressPct+'%</div><div class="l">Con señal de tensión<br>'+c.stress+' recuerdos</div></div>';
+}
+el("catBars").addEventListener("click",function(e){
+  var b=e.target.closest(".bar-row"); if(b)showCat(+b.dataset.i);
+});
+showCat(0);
+
+/* weekdays */
+var wdMeta={
+  perDay:{unit:"",read:"El fin de semana registra más vida por día (<b>domingo 11,9 · sábado 11,8</b>) y el viernes es el más flojo en densidad (8,2). Tu semana no se apaga el domingo: se llena."},
+  stressPct:{unit:"%",read:"El <b>martes es tu pico de tensión (35%)</b>, seguido del viernes (30%). El domingo baja al 13%: menos de la mitad. Si hay una conversación difícil que agendar, que no caiga en martes."},
+  avgWords:{unit:"",read:"Entre semana los resúmenes son largos (<b>miércoles y viernes, 66 palabras</b>): conversaciones densas. El lunes es el más telegráfico (46): arrancas en modo resumen."}
+};
+function showWd(metric){
+  var vals=S.weekdays.map(function(d){return d[metric]});
+  var max=Math.max.apply(null,vals), min=Math.min.apply(null,vals);
+  el("wdChart").innerHTML=S.weekdays.map(function(d){
+    var v=d[metric], h=12+(v/max)*88;
+    var cls = metric==="stressPct" ? (v===max?"hot":v===min?"calm":"") : (v===max?"calm":"");
+    return '<div class="wd-col"><div class="wd-val">'+String(v).replace(".",",")+wdMeta[metric].unit+'</div>'+
+      '<div class="wd-bar '+cls+'" style="height:'+h+'%"></div></div>';
+  }).join("");
+  el("wdRead").innerHTML=wdMeta[metric].read;
+}
+el("wdLabels").innerHTML=S.weekdays.map(function(d){
+  return '<div class="wd-lab">'+d.short+'<small>'+d.active+' días · '+d.n+' rec.</small></div>';
+}).join("");
+el("wdToggle").addEventListener("click",function(e){
+  var b=e.target.closest("button"); if(!b)return;
+  Array.prototype.forEach.call(this.children,function(x){x.classList.toggle("on",x===b)});
+  showWd(b.dataset.m);
+});
+showWd("perDay");
+
+/* months */
+var moNames=["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
+var moMax=Math.max.apply(null,S.months.map(function(m){return m.n}));
+el("moChart").innerHTML=S.months.map(function(m,i){
+  var h=m.n?Math.max(4,m.n/moMax*100):0;
+  return '<button class="mo-col'+(m.n?"":" empty")+'" data-i="'+i+'" aria-label="'+m.key+'"><span class="mo-bar" style="display:block;height:'+h+'%"></span></button>';
+}).join("");
+el("moLabels").innerHTML=S.months.map(function(m){
+  var p=m.key.split("-");
+  return '<div class="mo-lab">'+moNames[+p[1]-1]+" "+p[0].slice(2)+'</div>';
+}).join("");
+el("moChart").addEventListener("click",function(e){
+  var b=e.target.closest(".mo-col"); if(!b)return;
+  var m=S.months[+b.dataset.i], p=m.key.split("-");
+  Array.prototype.forEach.call(this.children,function(x){x.classList.toggle("sel",x===b)});
+  el("moRead").innerHTML = m.n
+    ? "<b>"+moNames[+p[1]-1]+" "+p[0]+"</b> · "+m.n+" recuerdos en "+m.active+" días de captura ("+String(Math.round(m.n/m.active*10)/10).replace(".",",")+" por día)"
+    : "<b>"+moNames[+p[1]-1]+" "+p[0]+"</b> · sin captura de OMI. Hueco de registro, no de vida.";
+});
+
+/* word clouds */
+var accent={comunicacion:"comunicación",inteligencia:"inteligencia",artificial:"artificial",experiencias:"experiencias",experiencia:"experiencia",vacaciones:"vacaciones",laborales:"laborales",familiares:"familiares",seguridad:"seguridad",criptomonedas:"criptomonedas",creacion:"creación",organizacion:"organización",informacion:"información",situacion:"situación",educacion:"educación",relacion:"relación",telefono:"teléfono",musica:"música",pelicula:"película",tecnologia:"tecnología"};
+function cloud(id,words,color){
+  var max=words[0].n;
+  el(id).innerHTML=words.map(function(w){
+    var size=15+(w.n/max)*34;
+    return '<span style="font-size:'+size.toFixed(0)+'px;'+(color?'color:'+color:'')+'">'+(accent[w.w]||w.w)+'<i>'+w.n+'</i></span>';
+  }).join("");
+}
+cloud("cloud",S.words.slice(0,22),"");
+cloud("stressCloud",S.stressWords.slice(0,14),"var(--amber)");
+
+/* terms */
+var tMax=S.terms[0].n;
+el("terms").innerHTML=S.terms.map(function(t){
+  return '<div class="term-row"><span class="t">'+t.label+'</span><span class="c">'+t.n+'</span>'+
+    '<span class="term-bar"><i style="width:'+(t.n/tMax*100)+'%"></i></span></div>';
+}).join("");
+
+/* people */
+el("people").innerHTML=S.people.map(function(p){
+  return '<div class="person"><span class="nm">'+p.label+'</span><span class="ct">'+p.n+' <small>recuerdos</small></span></div>';
+}).join("");
+
+/* plan */
+var plan=[
+ {d:"Lun",t:"Arranque telegráfico",why:"El lunes tus resúmenes son los más cortos (<b>46 palabras</b>) y la tensión es media (23%). Entras en modo ejecutivo: poco relato, mucha tarea.",m:"Escribe las 3 decisiones de la semana antes de abrir el correo. Que el lunes decida, no que reaccione."},
+ {d:"Mar",t:"Blinda el martes",why:"Tu pico de tensión: <b>35%</b> de los recuerdos del martes llevan señal de problema o pendiente. Es el día a proteger, no a cargar.",m:"Ninguna conversación difícil nueva en martes si puede esperar al miércoles. Y un bloque de ocio corto al final del día: es tu válvula probada (8% de tensión)."},
+ {d:"Mié",t:"Día de profundidad",why:"Miércoles: máxima densidad entre semana (<b>10,9 recuerdos/día</b>), resúmenes largos y tensión baja (19%). Tu mejor día para pensar en serio.",m:"Agenda aquí lo importante: la propuesta, la llamada clave, la decisión con dinero. Tu cabeza rinde y no se tensa."},
+ {d:"Jue",t:"Cierre anticipado",why:"Jueves denso (10,3/día) con tensión del 27%: la semana empieza a pesar en los resúmenes.",m:"Cierra un pendiente antes de las 18:00. «Pendiente» aparece 23 veces en tus recuerdos: cada uno que cierras baja el ruido del viernes."},
+ {d:"Vie",t:"Viernes de fricción",why:"Segundo día en tensión (<b>30%</b>) y el de menor densidad (8,2): menos vida registrada, más carga por recuerdo.",m:"Revisión de 15 minutos: qué quedó abierto y qué puede esperar al lunes, por escrito. Que el fin de semana no herede pendientes."},
+ {d:"Sáb",t:"Protege el sábado",why:"Densidad alta (<b>11,8/día</b>) y tensión baja (17%). El sábado funciona: familia, ocio, movimiento.",m:"No lo negocies por trabajo salvo urgencia real. Tus datos dicen que este día te recarga; tratarlo como laborable sale caro el martes."},
+ {d:"Dom",t:"Domingo ligero",why:"Tu día más denso (<b>11,9/día</b>) y el de menor tensión (<b>13%</b>). La prueba de que vives más cuando te preocupas menos.",m:"Una sola cosa: deja el lunes preparado en 10 minutos y vuelve a lo tuyo. El domingo es para vivirlo, no para anticipar la semana."}
+];
+el("planDays").innerHTML=plan.map(function(p,i){
+  return '<button data-i="'+i+'">'+p.d+'</button>';
+}).join("");
+function showPlan(i){
+  var p=plan[i];
+  Array.prototype.forEach.call(el("planDays").children,function(b,j){b.classList.toggle("on",j===i)});
+  el("planCard").innerHTML='<div><h3>'+p.t+'</h3><p class="why">'+p.why+'</p></div>'+
+    '<div class="mission"><div class="tag">Misión</div><p>'+p.m+'</p></div>';
+}
+el("planDays").addEventListener("click",function(e){
+  var b=e.target.closest("button"); if(b)showPlan(+b.dataset.i);
+});
+var today=(new Date().getDay()+6)%7;
+showPlan(today);
+</script>
+<a href="../" id="neo-volver" style="position:fixed;left:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:2147483647;font:600 12px/1 -apple-system,system-ui,sans-serif;color:#e8f6ff;background:rgba(10,14,24,.78);border:1px solid rgba(120,220,255,.45);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);padding:10px 14px;border-radius:999px;text-decoration:none;letter-spacing:.1em">&#8592; APPS</a></body>
+</html>

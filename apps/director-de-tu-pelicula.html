@@ -65,9 +65,9 @@ h1 em{font-style:italic;color:var(--gold)}
 .scene .head{position:absolute;top:11%;left:8%;right:8%;display:flex;justify-content:space-between;align-items:center;gap:10px;font-family:"IBM Plex Mono",monospace;font-size:10.5px;letter-spacing:.16em;color:rgba(244,239,230,.72);text-transform:uppercase}
 .scene .head .pill{border:1px solid rgba(244,239,230,.3);padding:4px 9px;border-radius:99px;background:rgba(0,0,0,.32);backdrop-filter:blur(4px)}
 .scene h3{font-family:"Playfair Display",Georgia,serif;font-weight:600;font-size:clamp(24px,4.4vw,44px);line-height:1.1;margin:0 0 12px;text-shadow:0 2px 24px rgba(0,0,0,.7)}
-.scene .guion{font-family:"IBM Plex Mono",monospace;font-size:clamp(13px,1.9vw,16px);line-height:1.55;color:#f6efe4;max-width:52ch;margin:0;min-height:3.2em;text-shadow:0 1px 12px rgba(0,0,0,.8)}
-.scene .guion .cur{display:inline-block;width:.55em;height:1.05em;background:var(--gold);vertical-align:-.18em;margin-left:2px;animation:blink .9s steps(2) infinite}
-@keyframes blink{50%{opacity:0}}
+.scene .guion{font-family:"IBM Plex Mono",monospace;font-size:clamp(13px,1.9vw,16px);line-height:1.55;color:#f6efe4;max-width:52ch;margin:0;min-height:3.2em;text-shadow:0 1px 12px rgba(0,0,0,.8);opacity:0;transform:translateY(10px)}
+.scene.on .guion{animation:gup .7s .3s ease forwards}
+@keyframes gup{to{opacity:1;transform:none}}
 
 .controls{display:flex;align-items:center;gap:10px;padding:10px 12px;background:linear-gradient(#120e14,#0a080c);border-top:1px solid var(--line-soft)}
 .controls button{background:rgba(245,196,107,.1);border:1px solid var(--line);color:var(--gold-bright);border-radius:4px;padding:0 14px;font-family:"IBM Plex Mono",monospace;font-size:12px;letter-spacing:.06em}
@@ -204,7 +204,7 @@ a:hover{text-decoration:underline}
   var screen=$("screen"), bg=$("bg"), card=$("card"), scene=$("scene");
   var sNum=$("sNum"), sPlano=$("sPlano"), sTitle=$("sTitle"), sGuion=$("sGuion");
   var grid=$("grid"), dots=$("dots"), playBtn=$("play");
-  var cur=-1, timer=null, typing=null, playing=false, shownCard=true;
+  var cur=-1, timer=null, playing=false, shownCard=true;
 
   SCENES.forEach(function(s,i){
     var b=document.createElement("button");
@@ -227,20 +227,6 @@ a:hover{text-decoration:underline}
     for(var j=0;j<ts.length;j++){ ts[j].classList.toggle("on", j===cur); }
   }
 
-  function type(text){
-    clearInterval(typing);
-    sGuion.innerHTML="";
-    var n=0;
-    sGuion.innerHTML='<span class="cur"></span>';
-    typing=setInterval(function(){
-      n++;
-      sGuion.innerHTML = text.slice(0,n) + '<span class="cur"></span>';
-      if(n>=text.length){ clearInterval(typing); sGuion.textContent=text; }
-    }, 26);
-  }
-
-  var REDUCED = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
   function show(i){
     cur = ((i % SCENES.length)+SCENES.length)%SCENES.length;
     var s = SCENES[cur];
@@ -255,7 +241,7 @@ a:hover{text-decoration:underline}
     sNum.textContent = "Escena "+(cur+1)+"/"+SCENES.length;
     sPlano.textContent = s.p;
     sTitle.textContent = s.t;
-    if(REDUCED){ clearInterval(typing); sGuion.textContent=s.g; } else { type(s.g); }
+    sGuion.textContent=s.g;
     scene.classList.add("on");
     paintDots();
   }
@@ -264,7 +250,7 @@ a:hover{text-decoration:underline}
   function prev(){ show(cur<0?SCENES.length-1:cur-1,true); }
 
   function stop(){
-    playing=false; clearInterval(timer); timer=null; clearInterval(typing);
+    playing=false; clearInterval(timer); timer=null;
     playBtn.textContent="▶ Reproducir";
   }
 

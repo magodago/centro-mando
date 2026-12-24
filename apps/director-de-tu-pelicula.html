@@ -210,10 +210,10 @@ a:hover{text-decoration:underline}
     b.type="button"; b.className="tile";
     b.style.setProperty("--art", s.a);
     b.innerHTML='<span class="num">Escena '+(i+1)+'</span><b>'+s.t+'</b><span class="plano">'+s.p+'</span>';
-    b.addEventListener("click", function(){ stop(); show(i,true); });
+    b.addEventListener("click", function(){ stop(); show(i); });
     grid.appendChild(b);
     var d=document.createElement("i");
-    d.addEventListener("click", function(){ stop(); show(i,true); });
+    d.addEventListener("click", function(){ stop(); show(i); });
     dots.appendChild(d);
   });
 
@@ -238,23 +238,25 @@ a:hover{text-decoration:underline}
     }, 26);
   }
 
-  function show(i, animate){
+  var REDUCED = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function show(i){
     cur = ((i % SCENES.length)+SCENES.length)%SCENES.length;
     var s = SCENES[cur];
-    if(shownCard){ shownCard=false; card.classList.remove("on"); scene.classList.add("on"); }
+    if(shownCard){ shownCard=false; card.classList.remove("on"); }
     scene.classList.remove("on");
+    void scene.offsetWidth;
     bg.style.opacity="0";
-    setTimeout(function(){
-      bg.style.background=s.a;
-      bg.style.opacity="1";
-      bg.classList.remove("build"); void bg.offsetWidth; bg.classList.add("build");
-      sNum.textContent = "Escena "+(cur+1)+"/"+SCENES.length;
-      sPlano.textContent = s.p;
-      sTitle.textContent = s.t;
-      scene.classList.add("on");
-      type(s.g);
-      paintDots();
-    }, animate ? 240 : 0);
+    bg.style.background=s.a;
+    bg.classList.remove("build"); void bg.offsetWidth;
+    if(!REDUCED) bg.classList.add("build");
+    bg.style.opacity="1";
+    sNum.textContent = "Escena "+(cur+1)+"/"+SCENES.length;
+    sPlano.textContent = s.p;
+    sTitle.textContent = s.t;
+    if(REDUCED){ clearInterval(typing); sGuion.textContent=s.g; } else { type(s.g); }
+    scene.classList.add("on");
+    paintDots();
   }
 
   function next(){ show(cur<0?0:cur+1,true); }

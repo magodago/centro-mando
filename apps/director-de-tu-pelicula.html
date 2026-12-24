@@ -227,6 +227,8 @@ a:hover{text-decoration:underline}
     for(var j=0;j<ts.length;j++){ ts[j].classList.toggle("on", j===cur); }
   }
 
+  var REDUCED = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+
   function show(i){
     cur = ((i % SCENES.length)+SCENES.length)%SCENES.length;
     var s = SCENES[cur];

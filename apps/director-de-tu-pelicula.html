@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>El Director de tu película</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800;900&family=IBM+Plex+Mono:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;1,500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#07060a; --panel:#0e0b10; --panel2:#151019;
+  --gold:#f5c46b; --gold-bright:#ffe7b3; --amber:#e8894a;
+  --ink:#f4efe6; --ink-dim:#a89e93; --line:rgba(245,196,107,.22); --line-soft:rgba(245,196,107,.1);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Archivo",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased;padding-bottom:max(env(safe-area-inset-bottom,0px),24px)}
+::selection{background:var(--gold);color:#150d02}
+button{font:inherit;min-height:44px;cursor:pointer}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 18px}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace}
+
+/* ---------- intro ---------- */
+.intro{padding:30px 0 18px}
+.kicker{font-family:"IBM Plex Mono",monospace;font-size:11.5px;letter-spacing:.2em;color:var(--gold);text-transform:uppercase;margin:0 0 12px}
+h1{font-family:"Playfair Display",Georgia,serif;font-size:clamp(34px,6.5vw,62px);line-height:1.02;font-weight:600;margin:0 0 14px;max-width:18ch}
+h1 em{font-style:italic;color:var(--gold)}
+.lede{font-size:clamp(15.5px,2.2vw,18.5px);line-height:1.55;color:var(--ink-dim);max-width:64ch;margin:0}
+.lede strong{color:var(--ink);font-weight:600}
+.stats{display:flex;margin-top:22px;border:1px solid var(--line-soft);border-radius:4px;overflow:hidden;background:rgba(255,255,255,.015)}
+.stat{flex:1 1 110px;padding:12px 14px;border-right:1px solid var(--line-soft)}
+.stat:last-child{border-right:0}
+.stat b{display:block;font-family:"IBM Plex Mono",monospace;font-size:21px;color:var(--gold-bright)}
+.stat span{font-size:12px;color:var(--ink-dim);line-height:1.3;display:block;margin-top:2px}
+@media(max-width:520px){.stats{flex-wrap:wrap}.stat{flex:1 1 45%;border-bottom:1px solid var(--line-soft)}}
+
+/* ---------- player ---------- */
+.player{margin-top:8px;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:#000;position:relative}
+.screen{position:relative;aspect-ratio:16/9;overflow:hidden;background:#000}
+@media(max-width:620px){.screen{aspect-ratio:4/5}}
+.bars{position:absolute;inset:0;pointer-events:none;z-index:6;border-top:9px solid #000;border-bottom:9px solid #000}
+.grain{position:absolute;inset:-50%;z-index:5;pointer-events:none;opacity:.15;
+  background-image:url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E");
+  animation:grain 1.1s steps(3) infinite}
+@keyframes grain{0%{transform:translate(0,0)}33%{transform:translate(-3%,2%)}66%{transform:translate(2%,-3%)}100%{transform:translate(0,0)}}
+.vignette{position:absolute;inset:0;z-index:4;pointer-events:none;background:radial-gradient(ellipse at center,transparent 45%,rgba(0,0,0,.72) 100%)}
+.bg{position:absolute;inset:0;z-index:1;transition:opacity .9s ease, transform 6s ease;transform:scale(1.06)}
+.bg.build{animation:ken 9s ease-out forwards}
+@keyframes ken{from{transform:scale(1.18) translateY(-2%)}to{transform:scale(1.02) translateY(1%)}}
+
+.card{position:absolute;inset:0;z-index:7;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:9% 8%;opacity:0;transition:opacity .7s ease;pointer-events:none}
+.card.on{opacity:1;pointer-events:auto}
+.card .pre{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.24em;color:var(--gold);text-transform:uppercase;margin-bottom:14px}
+.card h2{font-family:"Playfair Display",Georgia,serif;font-weight:600;font-size:clamp(28px,5.6vw,58px);line-height:1.08;margin:0 0 12px;max-width:18ch}
+.card h2 em{font-style:italic;color:var(--gold-bright)}
+.card .sub{font-size:clamp(13px,1.8vw,16px);color:var(--ink-dim);margin:0;max-width:42ch;line-height:1.5}
+
+.scene{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;justify-content:flex-end;padding:9% 8% 13%;opacity:0;transition:opacity .8s ease}
+.scene.on{opacity:1}
+.scene .head{position:absolute;top:11%;left:8%;right:8%;display:flex;justify-content:space-between;align-items:center;gap:10px;font-family:"IBM Plex Mono",monospace;font-size:10.5px;letter-spacing:.16em;color:rgba(244,239,230,.72);text-transform:uppercase}
+.scene .head .pill{border:1px solid rgba(244,239,230,.3);padding:4px 9px;border-radius:99px;background:rgba(0,0,0,.32);backdrop-filter:blur(4px)}
+.scene h3{font-family:"Playfair Display",Georgia,serif;font-weight:600;font-size:clamp(24px,4.4vw,44px);line-height:1.1;margin:0 0 12px;text-shadow:0 2px 24px rgba(0,0,0,.7)}
+.scene .guion{font-family:"IBM Plex Mono",monospace;font-size:clamp(13px,1.9vw,16px);line-height:1.55;color:#f6efe4;max-width:52ch;margin:0;min-height:3.2em;text-shadow:0 1px 12px rgba(0,0,0,.8)}
+.scene .guion .cur{display:inline-block;width:.55em;height:1.05em;background:var(--gold);vertical-align:-.18em;margin-left:2px;animation:blink .9s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+
+.controls{display:flex;align-items:center;gap:10px;padding:10px 12px;background:linear-gradient(#120e14,#0a080c);border-top:1px solid var(--line-soft)}
+.controls button{background:rgba(245,196,107,.1);border:1px solid var(--line);color:var(--gold-bright);border-radius:4px;padding:0 14px;font-family:"IBM Plex Mono",monospace;font-size:12px;letter-spacing:.06em}
+.controls button:hover{background:rgba(245,196,107,.2)}
+.controls .play{flex:1 1 auto;font-weight:600}
+.dots{display:flex;gap:6px;flex:1 1 auto;justify-content:center;flex-wrap:wrap}
+.dots i{width:18px;height:4px;border-radius:2px;background:rgba(244,239,230,.18);cursor:pointer;transition:background .3s}
+.dots i.on{background:var(--gold)}
+.dots i.seen{background:rgba(245,196,107,.5)}
+@media(max-width:560px){.dots{display:none}.controls button{flex:1 1 0}}
+
+/* ---------- escenas ---------- */
+.sec-title{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:34px 0 12px;flex-wrap:wrap}
+.sec-title h4{font-family:"IBM Plex Mono",monospace;font-size:12px;letter-spacing:.18em;color:var(--gold);text-transform:uppercase;margin:0}
+.sec-title span{font-size:12.5px;color:var(--ink-dim)}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media(max-width:860px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tile{text-align:left;background:var(--panel);border:1px solid var(--line-soft);border-radius:5px;padding:14px 14px 15px;color:var(--ink);display:flex;flex-direction:column;gap:8px;transition:border-color .2s,transform .2s;position:relative;overflow:hidden}
+.tile:before{content:"";position:absolute;inset:0;opacity:.5;background:var(--art);z-index:0;transition:opacity .3s}
+.tile>*{position:relative;z-index:1}
+.tile:hover,.tile.on{border-color:var(--gold);transform:translateY(-2px)}
+.tile .num{font-family:"IBM Plex Mono",monospace;font-size:10.5px;letter-spacing:.14em;color:var(--gold);text-shadow:0 1px 8px #000}
+.tile b{font-weight:700;font-size:14.5px;line-height:1.25;text-shadow:0 1px 10px #000}
+.tile .plano{font-family:"IBM Plex Mono",monospace;font-size:10px;letter-spacing:.1em;color:var(--ink-dim);text-transform:uppercase;text-shadow:0 1px 6px #000}
+
+/* ---------- como funciona ---------- */
+.how{margin-top:34px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media(max-width:860px){.how{grid-template-columns:1fr}}
+.how article{background:var(--panel);border:1px solid var(--line-soft);border-radius:5px;padding:18px}
+.how h5{margin:0 0 8px;font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.16em;color:var(--gold);text-transform:uppercase}
+.how p{margin:0;font-size:14px;line-height:1.55;color:var(--ink-dim)}
+.how p strong{color:var(--ink);font-weight:600}
+footer{padding:30px 0 10px;font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.08em;color:#6f6659;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+a{color:var(--gold);text-decoration:none}
+a:hover{text-decoration:underline}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="intro">
+    <p class="kicker">Demo · Cuadro de mando</p>
+    <h1>El <em>Director</em> de tu película</h1>
+    <p class="lede">Tu día, convertido en un <strong>capítulo de cine</strong>: los recuerdos se reparten en escenas con título, plano y guion, y se montan en una película que puedes ver. Aquí tienes un <strong>capítulo de ejemplo</strong> para que juzgues el montaje.</p>
+    <div class="stats">
+      <div class="stat"><b>8</b><span>escenas del capítulo</span></div>
+      <div class="stat"><b>31</b><span>tomas registradas</span></div>
+      <div class="stat"><b>1</b><span>día, contado entero</span></div>
+    </div>
+  </header>
+
+  <section class="player" aria-label="Reproductor del capítulo">
+    <div class="screen" id="screen">
+      <div class="bg" id="bg"></div>
+      <div class="grain"></div>
+      <div class="vignette"></div>
+      <div class="bars"></div>
+
+      <div class="card on" id="card">
+        <p class="pre">Capítulo de ejemplo</p>
+        <h2>El día que el futuro <em>se quedó a vivir</em></h2>
+        <p class="sub">8 escenas · 31 tomas · una jornada que no esperaba que la resumieran tan bien.</p>
+      </div>
+
+      <div class="scene" id="scene" aria-live="polite">
+        <div class="head"><span class="pill" id="sNum">Escena 1/8</span><span class="pill" id="sPlano">Plano general</span></div>
+        <h3 id="sTitle"></h3>
+        <p class="guion" id="sGuion"></p>
+      </div>
+    </div>
+
+    <div class="controls">
+      <button type="button" id="prev" aria-label="Escena anterior">‹ Anterior</button>
+      <button type="button" class="play" id="play" aria-label="Reproducir capítulo">▶ Reproducir</button>
+      <button type="button" id="next" aria-label="Escena siguiente">Siguiente ›</button>
+      <div class="dots" id="dots" aria-hidden="true"></div>
+    </div>
+  </section>
+
+  <div class="sec-title">
+    <h4>El guion · 8 escenas</h4>
+    <span>Toca una escena para ir a ella</span>
+  </div>
+  <div class="grid" id="grid"></div>
+
+  <div class="sec-title">
+    <h4>Cómo se monta</h4>
+    <span>Sin editar nada a mano</span>
+  </div>
+  <section class="how">
+    <article>
+      <h5>1 · Se recoge el día</h5>
+      <p>Tus notas, microdosis, conversaciones y avisos del día ya están en el segundo cerebro. El director <strong>no pide nada nuevo</strong>.</p>
+    </article>
+    <article>
+      <h5>2 · Se reparte en escenas</h5>
+      <p>Cada bloque del día recibe un <strong>título</strong>, un <strong>plano</strong> (general, primer plano, contrapicado...) y una línea de <strong>guion</strong> en presente.</p>
+    </article>
+    <article>
+      <h5>3 · Se monta y se ve</h5>
+      <p>Las escenas pasan en orden como un capítulo: <strong>8 planos, 31 tomas, un solo día</strong>. Se ve en el móvil, en el ordenador o en las gafas.</p>
+    </article>
+  </section>
+
+  <footer>
+    <span>Demo autocontenida · sin red, sin datos personales</span>
+    <span><a href="../index.html">Volver al cuadro de mando</a></span>
+  </footer>
+</div>
+
+<script>
+(function(){
+  var SCENES = [
+    { t:"El amanecer de los datos", p:"Plano general", g:"Azul frío. La pantalla despierta antes que nadie y ya tiene una cola de cosas pensadas por ti.",
+      a:"linear-gradient(160deg,#0b1230 0%,#1c2a5e 45%,#e8894a 118%)" },
+    { t:"Café y una idea en el aire", p:"Primer plano", g:"La idea aparece en la conversación como una mano tendida; no hay que escribirla, solo dejar que exista.",
+      a:"linear-gradient(150deg,#2a1a0e 0%,#5e3a1c 50%,#f5c46b 120%)" },
+    { t:"La mesa de las decisiones", p:"Plano medio", g:"Papel, tazas, dos voces. Algo se decide antes de que acabe la frase.",
+      a:"linear-gradient(170deg,#101418 0%,#2e3a40 55%,#8aa3a0 120%)" },
+    { t:"El reloj que se adelanta", p:"Contrapicado", g:"Un aviso llega justo antes del compromiso. No sobra ninguno; no falta ninguno.",
+      a:"linear-gradient(180deg,#150e24 0%,#3b2357 55%,#e8894a 125%)" },
+    { t:"La tarde en tres enlaces", p:"Travelling", g:"Tres cosas están lejos y llegan juntas a la misma pantalla, como si siempre hubieran estado cerca.",
+      a:"linear-gradient(140deg,#06202a 0%,#0e4a5e 50%,#77d6e0 120%)" },
+    { t:"Una palabra en el ojo", p:"Detalle", g:"Una palabra aparece en el borde de la vista, se lee una vez, se queda. Así hasta que el día la usa sin pensarla.",
+      a:"linear-gradient(155deg,#141a10 0%,#2c4220 55%,#c7e87a 120%)" },
+    { t:"La hora de las luces bajas", p:"Plano general", g:"La casa en penumbra. El día se ordena solo en las pantallas: lo de hoy, lo de mañana, lo que se prometió.",
+      a:"linear-gradient(175deg,#0a0a14 0%,#241a36 55%,#f5c46b 130%)" },
+    { t:"Y se apagan las cámaras", p:"Plano fijo", g:"Última toma. El capítulo se guarda con su título y sus ocho escenas, y mañana habrá otro.",
+      a:"linear-gradient(160deg,#07060a 0%,#1a1420 55%,#3d2c50 125%)" }
+  ];
+
+  var $ = function(id){ return document.getElementById(id); };
+  var screen=$("screen"), bg=$("bg"), card=$("card"), scene=$("scene");
+  var sNum=$("sNum"), sPlano=$("sPlano"), sTitle=$("sTitle"), sGuion=$("sGuion");
+  var grid=$("grid"), dots=$("dots"), playBtn=$("play");
+  var cur=-1, timer=null, typing=null, playing=false, shownCard=true;
+
+  SCENES.forEach(function(s,i){
+    var b=document.createElement("button");
+    b.type="button"; b.className="tile";
+    b.style.setProperty("--art", s.a);
+    b.innerHTML='<span class="num">Escena '+(i+1)+'</span><b>'+s.t+'</b><span class="plano">'+s.p+'</span>';
+    b.addEventListener("click", function(){ stop(); show(i,true); });
+    grid.appendChild(b);
+    var d=document.createElement("i");
+    d.addEventListener("click", function(){ stop(); show(i,true); });
+    dots.appendChild(d);
+  });
+
+  function paintDots(){
+    var ds=dots.children;
+    for(var i=0;i<ds.length;i++){
+      ds[i].className = i===cur ? "on" : (i<cur ? "seen" : "");
+    }
+    var ts=grid.children;
+    for(var j=0;j<ts.length;j++){ ts[j].classList.toggle("on", j===cur); }
+  }
+
+  function type(text){
+    clearInterval(typing);
+    sGuion.innerHTML="";
+    var n=0;
+    sGuion.innerHTML='<span class="cur"></span>';
+    typing=setInterval(function(){
+      n++;
+      sGuion.innerHTML = text.slice(0,n) + '<span class="cur"></span>';
+      if(n>=text.length){ clearInterval(typing); sGuion.textContent=text; }
+    }, 26);
+  }
+
+  function show(i, animate){
+    cur = ((i % SCENES.length)+SCENES.length)%SCENES.length;
+    var s = SCENES[cur];
+    if(shownCard){ shownCard=false; card.classList.remove("on"); scene.classList.add("on"); }
+    scene.classList.remove("on");
+    bg.style.opacity="0";
+    setTimeout(function(){
+      bg.style.background=s.a;
+      bg.style.opacity="1";
+      bg.classList.remove("build"); void bg.offsetWidth; bg.classList.add("build");
+      sNum.textContent = "Escena "+(cur+1)+"/"+SCENES.length;
+      sPlano.textContent = s.p;
+      sTitle.textContent = s.t;
+      scene.classList.add("on");
+      type(s.g);
+      paintDots();
+    }, animate ? 240 : 0);
+  }
+
+  function next(){ show(cur<0?0:cur+1,true); }
+  function prev(){ show(cur<0?SCENES.length-1:cur-1,true); }
+
+  function stop(){
+    playing=false; clearInterval(timer); timer=null; clearInterval(typing);
+    playBtn.textContent="▶ Reproducir";
+  }
+
+  function play(){
+    playing=true;
+    playBtn.textContent="❚❚ Pausar";
+    if(shownCard){ show(0,true); }           // desde portada o tras el final: vuelve a empezar
+    else if(cur<SCENES.length-1){ next(); }   // en mitad del capítulo: escena siguiente
+    clearInterval(timer);
+    timer=setInterval(function(){
+      if(cur>=SCENES.length-1){
+        clearInterval(timer); playing=false; playBtn.textContent="▶ Reproducir";
+        setTimeout(function(){
+          card.querySelector(".pre").textContent="Fin del capítulo";
+          card.classList.add("on");
+          shownCard=true;
+          cur=-1; paintDots();
+        }, 6500);
+      } else { next(); }
+    }, 7200);
+  }
+
+  playBtn.addEventListener("click", function(){ if(playing){ stop(); } else { play(); } });
+  $("next").addEventListener("click", function(){ stop(); next(); });
+  $("prev").addEventListener("click", function(){ stop(); prev(); });
+
+  // Arranque: la portada ya está visible. Toca "Reproducir" o una escena.
+  paintDots();
+})();
+</script>
+</body>
+</html>

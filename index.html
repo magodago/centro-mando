@@ -253,19 +253,19 @@
       <canvas id="brain"></canvas>
       <div class="frame"><i></i><i></i><i></i><i></i></div>
       <div class="scan"></div>
-      <span class="tag t1" id="tagNodes">1.531 nodos</span>
-      <span class="tag t2">1.422 sinapsis</span>
-      <span class="tag t3">78 neuronas base</span>
+      <span class="tag t1" id="tagNodes">— nodos</span>
+      <span class="tag t2" id="tagSin">— sinapsis</span>
+      <span class="tag t3" id="tagBas">— neuronas base</span>
       <span class="cap">Segundo cerebro · <b>en vivo</b></span>
     </div>
     <div class="hero-copy">
-      <span class="kicker">Nueve sistemas · una memoria</span>
+      <span class="kicker">Ocho sistemas · una memoria</span>
       <h1 class="title"><span class="l1 glitch" data-t="SEGUNDO">SEGUNDO</span><span class="l2">CEREBRO</span></h1>
-      <p class="lede">Tu memoria como red neuronal. <b>1.531 recuerdos</b> conectados que crecen cada mañana a las 08:00, y nueve apps a un toque desde este cuadro de mando.</p>
+      <p class="lede">Tu memoria como red neuronal. <b id="ledeRec">—</b> recuerdos conectados que crecen cada mañana a las 08:00, y ocho apps privadas a un toque desde este cuadro de mando.</p>
       <div class="stats">
-        <div class="stat"><div class="n" id="cRec">1.531</div><div class="l">Recuerdos</div></div>
-        <div class="stat"><div class="n" id="cOmi">1.453</div><div class="l">Conversaciones OMI</div></div>
-        <div class="stat"><div class="n" id="cNeu">78</div><div class="l">Neuronas base</div></div>
+        <div class="stat"><div class="n" id="cRec">—</div><div class="l">Recuerdos</div></div>
+        <div class="stat"><div class="n" id="cOmi">—</div><div class="l">Conversaciones OMI</div></div>
+        <div class="stat"><div class="n" id="cNeu">—</div><div class="l">Neuronas base</div></div>
         <div class="stat"><div class="n">08<em>:</em>00</div><div class="l">Próximo reexport · <span id="cd">—</span></div></div>
       </div>
     </div>
@@ -275,11 +275,11 @@
 
   <section class="wrap sec" id="apps">
     <div class="sechead">
-      <div><span class="idx">// Acceso rápido · 09 sistemas</span><h2>Las nueve <em>apps</em></h2></div>
-      <p>Pulsa sobre un módulo y se abre directamente. Nueve apps, tus datos, solo tuyos.</p>
+      <div><span class="idx">// Acceso rápido · 08 sistemas</span><h2>Las ocho <em>apps</em></h2></div>
+      <p>Pulsa sobre un módulo y se abre directamente. Ocho apps, tus datos, solo tuyos.</p>
     </div>
     <div class="grid" id="grid"></div>
-    <p class="legend"><b>Se vuelve sola</b> cada mañana · <b>Foto</b> refresco manual · <b>Sim</b> maqueta sin datos reales · <b>Demo</b> demo aprobada</p>
+    <p class="legend"><b>Se vuelve sola</b> cada mañana · <b>Foto</b> refresco manual · <b>Sim</b> maqueta sin datos reales</p>
   </section>
 
   <section class="wrap sys">
@@ -352,9 +352,9 @@
       desc:"Tu mente medida: temas dominantes, energía por día, palabras bajo tensión y misión diaria.",
       g:'<path d="M4 30h9l4-14 6 22 5-16 3 8h13"/><circle cx="23" cy="38" r="2.2" class="fill"/>',
       url:"apps/entrenador-de-vida.html" },
-    { n:9, name:"El Director de tu película", muse:"El Director de tu película", kind:"sim", tag:"Demo", p:"",
-      desc:"Convierte tu día en un capítulo de cine: los recuerdos se reparten en escenas con título, plano y guion, y se montan en una película que puedes ver.",
-      g:'<path d="M6 14h36v25H6Z"/><path d="M6 22h36M12 14l-4 8M20 14l-4 8M28 14l-4 8M36 14l-4 8"/><circle cx="32" cy="30" r="4"/><circle cx="14" cy="31" r="2.2" class="fill"/>',
+    { n:9, name:"El Director de tu película", muse:"El Director de tu película", kind:"foto", tag:"Foto", p:"",
+      desc:"Tu día como capítulo de película: escenas plano a plano, con lo que dijiste y lo que viene.",
+      g:'<path d="M4 14h30v20H4Z"/><path d="M34 20l9-5v16l-9-5Z"/><circle cx="11" cy="9" r="3"/><circle cx="20" cy="9" r="3"/><circle cx="29" cy="9" r="3"/><path d="M10 24h14M10 28h9"/>',
       url:"apps/director-de-tu-pelicula.html" }
   ];
 
@@ -377,9 +377,30 @@
   $("#yr").textContent = new Date().getFullYear();
 
   /* ---------- ticker ---------- */
-  var items = ["Segundo cerebro · 1.531 recuerdos","08:00 reexport OMI","08:40 refresco del cerebro","9 apps privadas","Gafas RayNeo iO · copiloto","NEO Labs · Madrid"];
-  var half = items.map(function(t){ return '<span>'+t+'</span><span class="sep">/+</span>'; }).join("");
-  $("#tick").innerHTML = half + half;
+  function nfmt(n){ return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, "."); }
+  function pintarTicker(rec){
+    var items = ["Segundo cerebro · " + (rec ? nfmt(rec) + " recuerdos" : "en vivo"),"08:00 reexport OMI","08:40 refresco del cerebro","9 apps privadas","Gafas RayNeo iO · copiloto","NEO Labs · Madrid"];
+    var half = items.map(function(t){ return '<span>'+t+'</span><span class="sep">/+</span>'; }).join("");
+    $("#tick").innerHTML = half + half;
+  }
+  pintarTicker(0);
+
+  /* ---------- cifras reales: las de la app servida, desde api/omi.json ---------- */
+  function cargarCifras(){
+    fetch("api/omi.json", {cache:"no-store"}).then(function(r){ return r.ok ? r.json() : null; }).then(function(d){
+      if (!d || !d.app) return;
+      var a = d.app;
+      $("#tagNodes").textContent = nfmt(a.recuerdos) + " nodos";
+      $("#tagSin").textContent = nfmt(a.sinapsis) + " sinapsis";
+      $("#tagBas").textContent = nfmt(a.neuronas_base) + " neuronas base";
+      $("#ledeRec").textContent = nfmt(a.recuerdos);
+      $("#cRec").textContent = nfmt(a.recuerdos);
+      $("#cOmi").textContent = nfmt(a.omi);
+      $("#cNeu").textContent = nfmt(a.neuronas_base);
+      pintarTicker(a.recuerdos);
+    }).catch(function(){});
+  }
+  cargarCifras();
 
   /* ---------- grid ---------- */
   var grid = $("#grid");
@@ -390,7 +411,7 @@
     b.type = "button"; b.className = "tile"; b.setAttribute("data-i", a.n-1);
     b.setAttribute("aria-label", "Abrir " + a.name);
     b.innerHTML =
-      '<span class="top"><span class="num">'+pad(a.n)+' / 08</span>'+
+      '<span class="top"><span class="num">'+pad(a.n)+' / '+pad(APPS.length)+'</span>'+
       '<span class="pill '+(a.kind==="auto"?"auto":(a.kind==="sim"?"sim":""))+'"><i></i>'+a.tag+'</span></span>'+
       '<svg class="glyph" viewBox="0 0 48 48" aria-hidden="true">'+a.g+'</svg>'+
       '<h3>'+a.name+'</h3>'+
